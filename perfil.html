@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Datos de envío e historial de pedidos guardados en este navegador.">
+    <title>Mi cuenta | CBA.URBAN</title>
+    <link rel="icon" href="./recursos/imagenes/logo-urban-horizontal.png" type="image/png">
+    <link rel="preload" href="./recursos/fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./recursos/estilos/base.css">
+    <link rel="stylesheet" href="./recursos/estilos/perfil.css">
+    <script type="module" src="./recursos/js/encabezado.js"></script>
+    <script type="module" src="./recursos/js/perfil.js"></script>
+</head>
+
+<body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+    <aside class="barra-anuncio" aria-label="Beneficios">
+        <p>Envíos a todo el país. Pagando en efectivo o transferencia ahorrás un 24&nbsp;% sobre el precio de lista.</p>
+    </aside>
+
+    <header class="encabezado">
+        <a class="encabezado__logo" href="./index.html">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria, ir al inicio" width="71" height="48">
+        </a>
+
+        <button class="encabezado__menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
+            <img src="./recursos/imagenes/menu-hamburguesa.svg" alt="" width="22" height="22">
+            <span class="visualmente-oculto">Abrir menú</span>
+        </button>
+
+        <nav class="encabezado__nav" id="menu-principal" aria-label="Navegación principal">
+            <ul class="encabezado__lista">
+                <li><a class="encabezado__enlace" href="./index.html">Inicio</a></li>
+                <li><a class="encabezado__enlace" href="./catalogo.html">Catálogo</a></li>
+                <li><a class="encabezado__enlace" href="./ofertas.html">Ofertas</a></li>
+                <li><a class="encabezado__enlace" href="./contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+
+        <form class="buscador" action="./catalogo.html" method="get" role="search">
+            <label class="visualmente-oculto" for="buscar-nav">Buscar prendas</label>
+            <input class="buscador__campo" type="search" id="buscar-nav" name="q" placeholder="Buscar prendas" autocomplete="off">
+            <button class="buscador__boton" type="submit">Buscar</button>
+        </form>
+
+        <ul class="encabezado__acciones">
+            <li>
+                <a class="encabezado__accion" href="./perfil.html" aria-current="page">
+                    <img src="./recursos/imagenes/usuario.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Mi cuenta</span>
+                </a>
+            </li>
+            <li>
+                <a class="encabezado__accion" href="./carrito.html">
+                    <img src="./recursos/imagenes/carrito-de-compras.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Carrito, cantidad de productos:</span>
+                    <span class="encabezado__contador" id="productos-seleccionados">0</span>
+                </a>
+            </li>
+        </ul>
+    </header>
+
+    <main id="contenido" class="contenido">
+        <header class="cabecera-pagina">
+            <h1 class="cabecera-pagina__titulo">Mi cuenta</h1>
+            <p class="cabecera-pagina__bajada">Tus datos y pedidos se guardan solo en este navegador.</p>
+        </header>
+
+        <div class="cuenta">
+            <section class="cuenta__datos" aria-labelledby="titulo-datos">
+                <h2 class="titulo-seccion" id="titulo-datos">Mis datos</h2>
+                <form class="formulario" id="form-perfil" action="#" method="post">
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="usr-nombre">Nombre y apellido</label>
+                        <input class="campo__control" type="text" id="usr-nombre" name="nombre" autocomplete="name" minlength="3" required>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="usr-email">Correo electrónico</label>
+                        <input class="campo__control" type="email" id="usr-email" name="email" autocomplete="email">
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="usr-tel">Teléfono</label>
+                        <input class="campo__control" type="tel" id="usr-tel" name="telefono" autocomplete="tel" pattern="[0-9 +()-]{8,20}" required>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="usr-dir">Dirección</label>
+                        <input class="campo__control" type="text" id="usr-dir" name="direccion" autocomplete="address-line1" minlength="5" required>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="usr-cp">Código postal</label>
+                        <input class="campo__control" type="text" id="usr-cp" name="cp" pattern="[0-9]{4,8}" inputmode="numeric" autocomplete="postal-code" required>
+                    </div>
+
+                    <button class="boton boton--primario" type="submit">Guardar datos</button>
+                    <p class="formulario__estado" id="mensaje-perfil" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <section class="cuenta__pedidos" aria-labelledby="titulo-pedidos">
+                <h2 class="titulo-seccion" id="titulo-pedidos">Mis pedidos</h2>
+                <div class="tabla-desplazable">
+                    <table class="tabla">
+                        <caption class="visualmente-oculto">Pedidos enviados desde este navegador</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Pedido</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Detalle</th>
+                                <th scope="col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historial-pedidos">
+                            <tr><td colspan="4">Todavía no enviaste pedidos desde este navegador.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="pie">
+        <div class="pie__marca">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria" width="71" height="48" loading="lazy">
+            <p>Ropa urbana en Córdoba, con envíos a todo el país.</p>
+        </div>
+
+        <nav class="pie__nav" aria-label="Secciones del sitio">
+            <h2 class="pie__titulo">Secciones</h2>
+            <ul class="pie__lista">
+                <li><a href="./catalogo.html">Catálogo</a></li>
+                <li><a href="./ofertas.html">Ofertas</a></li>
+                <li><a href="./carrito.html">Carrito</a></li>
+                <li><a href="./perfil.html">Mi cuenta</a></li>
+            </ul>
+        </nav>
+
+        <section class="pie__contacto" aria-labelledby="titulo-pie-contacto">
+            <h2 class="pie__titulo" id="titulo-pie-contacto">Local</h2>
+            <address>
+                Caseros 100, Barrio Centro<br>
+                Córdoba Capital
+            </address>
+            <p><a href="./contacto.html">Escribinos una consulta</a></p>
+        </section>
+
+        <p class="pie__legal"><small>&copy; 2026 CBA.URBAN. Todos los derechos reservados.</small></p>
+    </footer>
+
+</body>
+
+</html>

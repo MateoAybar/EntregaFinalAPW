@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Confirmación del envío de la consulta.">
+    <title>Consulta enviada | CBA.URBAN</title>
+    <link rel="icon" href="./recursos/imagenes/logo-urban-horizontal.png" type="image/png">
+    <link rel="preload" href="./recursos/fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./recursos/estilos/base.css">
+    <script type="module" src="./recursos/js/encabezado.js"></script>
+</head>
+
+<body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+    <aside class="barra-anuncio" aria-label="Beneficios">
+        <p>Envíos a todo el país. Pagando en efectivo o transferencia ahorrás un 24&nbsp;% sobre el precio de lista.</p>
+    </aside>
+
+    <header class="encabezado">
+        <a class="encabezado__logo" href="./index.html">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria, ir al inicio" width="71" height="48">
+        </a>
+
+        <button class="encabezado__menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
+            <img src="./recursos/imagenes/menu-hamburguesa.svg" alt="" width="22" height="22">
+            <span class="visualmente-oculto">Abrir menú</span>
+        </button>
+
+        <nav class="encabezado__nav" id="menu-principal" aria-label="Navegación principal">
+            <ul class="encabezado__lista">
+                <li><a class="encabezado__enlace" href="./index.html">Inicio</a></li>
+                <li><a class="encabezado__enlace" href="./catalogo.html">Catálogo</a></li>
+                <li><a class="encabezado__enlace" href="./ofertas.html">Ofertas</a></li>
+                <li><a class="encabezado__enlace" href="./contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+
+        <form class="buscador" action="./catalogo.html" method="get" role="search">
+            <label class="visualmente-oculto" for="buscar-nav">Buscar prendas</label>
+            <input class="buscador__campo" type="search" id="buscar-nav" name="q" placeholder="Buscar prendas" autocomplete="off">
+            <button class="buscador__boton" type="submit">Buscar</button>
+        </form>
+
+        <ul class="encabezado__acciones">
+            <li>
+                <a class="encabezado__accion" href="./perfil.html">
+                    <img src="./recursos/imagenes/usuario.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Mi cuenta</span>
+                </a>
+            </li>
+            <li>
+                <a class="encabezado__accion" href="./carrito.html">
+                    <img src="./recursos/imagenes/carrito-de-compras.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Carrito, cantidad de productos:</span>
+                    <span class="encabezado__contador" id="productos-seleccionados">0</span>
+                </a>
+            </li>
+        </ul>
+    </header>
+
+    <main id="contenido" class="contenido contenido--angosto">
+        <section class="aviso" aria-labelledby="titulo-aviso">
+            <h1 class="aviso__titulo" id="titulo-aviso">Consulta enviada</h1>
+            <p>Recibimos tu mensaje. Te respondemos al correo que indicaste dentro de las próximas 24 horas hábiles.</p>
+            <p>Horario de atención: lunes a viernes, de 9 a 18 h.</p>
+            <p class="aviso__acciones">
+                <a class="boton boton--primario" href="./catalogo.html">Ver el catálogo</a>
+                <a class="boton boton--secundario" href="./index.html">Volver al inicio</a>
+            </p>
+        </section>
+    </main>
+
+    <footer class="pie">
+        <div class="pie__marca">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria" width="71" height="48" loading="lazy">
+            <p>Ropa urbana en Córdoba, con envíos a todo el país.</p>
+        </div>
+
+        <nav class="pie__nav" aria-label="Secciones del sitio">
+            <h2 class="pie__titulo">Secciones</h2>
+            <ul class="pie__lista">
+                <li><a href="./catalogo.html">Catálogo</a></li>
+                <li><a href="./ofertas.html">Ofertas</a></li>
+                <li><a href="./carrito.html">Carrito</a></li>
+                <li><a href="./perfil.html">Mi cuenta</a></li>
+            </ul>
+        </nav>
+
+        <section class="pie__contacto" aria-labelledby="titulo-pie-contacto">
+            <h2 class="pie__titulo" id="titulo-pie-contacto">Local</h2>
+            <address>
+                Caseros 100, Barrio Centro<br>
+                Córdoba Capital
+            </address>
+            <p><a href="./contacto.html">Escribinos una consulta</a></p>
+        </section>
+
+        <p class="pie__legal"><small>&copy; 2026 CBA.URBAN. Todos los derechos reservados.</small></p>
+    </footer>
+
+</body>
+
+</html>

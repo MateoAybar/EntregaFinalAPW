@@ -1,1 +1,5 @@
-TP2.zip 
+TP2.zip
+node_modules/
+.pnpm/
+pnpm-lock.yaml
+__pycache__/

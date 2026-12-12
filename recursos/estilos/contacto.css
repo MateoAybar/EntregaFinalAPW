@@ -1,0 +1,29 @@
+/* Contacto: formulario de consulta y mapa del local. */
+
+.contacto {
+    display: grid;
+    gap: var(--espacio-7);
+}
+
+.contacto__formulario {
+    padding: var(--espacio-5);
+    background: var(--color-superficie);
+}
+
+.contacto__ubicacion address {
+    margin-bottom: var(--espacio-4);
+}
+
+.mapa {
+    display: block;
+    width: 100%;
+    height: 22rem;
+    border: 0;
+    background: var(--color-hormigon);
+}
+
+@media (min-width: 64em) {
+    .contacto {
+        grid-template-columns: 1.2fr 1fr;
+    }
+}

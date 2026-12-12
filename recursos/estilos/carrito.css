@@ -1,0 +1,127 @@
+/* Carrito: líneas del pedido, resumen con envío y datos de entrega. */
+
+.compra {
+    display: grid;
+    gap: var(--espacio-7);
+}
+
+.lista-carrito {
+    display: grid;
+    gap: var(--espacio-3);
+    padding: 0;
+    list-style: none;
+}
+
+.lista-carrito__aviso {
+    padding: var(--espacio-6);
+    background: var(--color-superficie);
+}
+
+.linea-carrito {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: var(--espacio-4);
+    padding: var(--espacio-3);
+    background: var(--color-superficie);
+}
+
+.linea-carrito--saliendo {
+    opacity: 0;
+    transform: translateX(1rem);
+    transition: opacity var(--duracion-media), transform var(--duracion-media);
+}
+
+.linea-carrito__imagen {
+    width: 5rem;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--color-hormigon);
+}
+
+.linea-carrito__nombre {
+    font-size: var(--texto-base);
+}
+
+.linea-carrito__dato {
+    color: var(--color-texto-suave);
+    font-size: var(--texto-chico);
+}
+
+.linea-carrito__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-2);
+    margin-top: var(--espacio-2);
+}
+
+.linea-carrito__importe {
+    font-weight: 800;
+}
+
+.linea-carrito__eliminar {
+    min-height: 2.75rem;
+    padding: 0 var(--espacio-2);
+    background: none;
+    border: 0;
+    color: var(--color-error);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.resumen {
+    display: grid;
+    gap: var(--espacio-5);
+    align-content: start;
+    padding: var(--espacio-5);
+    background: var(--color-superficie);
+    border-top: 6px solid var(--color-kraft);
+}
+
+.resumen .titulo-seccion {
+    margin-bottom: 0;
+}
+
+.resumen__tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.resumen__tabla th,
+.resumen__tabla td {
+    padding: var(--espacio-2) 0;
+    border-bottom: 1px solid var(--color-hormigon);
+}
+
+.resumen__tabla th {
+    font-weight: 400;
+    text-align: left;
+}
+
+.resumen__tabla td {
+    text-align: right;
+    font-weight: 700;
+}
+
+.resumen__total th,
+.resumen__total td {
+    border-bottom: 0;
+    font-size: var(--texto-medio);
+    font-weight: 800;
+}
+
+.sugeridos {
+    margin-top: var(--espacio-8);
+}
+
+@media (min-width: 64em) {
+    .compra {
+        grid-template-columns: 1fr 24rem;
+    }
+
+    .resumen {
+        position: sticky;
+        top: 6rem;
+    }
+}

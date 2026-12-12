@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Prendas de CBA.URBAN con mayor ahorro pagando en efectivo o transferencia.">
+    <title>Precios de contado | CBA.URBAN</title>
+    <link rel="icon" href="./recursos/imagenes/logo-urban-horizontal.png" type="image/png">
+    <link rel="preload" href="./recursos/fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./recursos/estilos/base.css">
+    <link rel="stylesheet" href="./recursos/estilos/catalogo.css">
+    <script type="module" src="./recursos/js/encabezado.js"></script>
+    <script type="module" src="./recursos/js/ofertas.js"></script>
+</head>
+
+<body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+    <aside class="barra-anuncio" aria-label="Beneficios">
+        <p>Envíos a todo el país. Pagando en efectivo o transferencia ahorrás un 24&nbsp;% sobre el precio de lista.</p>
+    </aside>
+
+    <header class="encabezado">
+        <a class="encabezado__logo" href="./index.html">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria, ir al inicio" width="71" height="48">
+        </a>
+
+        <button class="encabezado__menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
+            <img src="./recursos/imagenes/menu-hamburguesa.svg" alt="" width="22" height="22">
+            <span class="visualmente-oculto">Abrir menú</span>
+        </button>
+
+        <nav class="encabezado__nav" id="menu-principal" aria-label="Navegación principal">
+            <ul class="encabezado__lista">
+                <li><a class="encabezado__enlace" href="./index.html">Inicio</a></li>
+                <li><a class="encabezado__enlace" href="./catalogo.html">Catálogo</a></li>
+                <li><a class="encabezado__enlace" href="./ofertas.html" aria-current="page">Ofertas</a></li>
+                <li><a class="encabezado__enlace" href="./contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+
+        <form class="buscador" action="./catalogo.html" method="get" role="search">
+            <label class="visualmente-oculto" for="buscar-nav">Buscar prendas</label>
+            <input class="buscador__campo" type="search" id="buscar-nav" name="q" placeholder="Buscar prendas" autocomplete="off">
+            <button class="buscador__boton" type="submit">Buscar</button>
+        </form>
+
+        <ul class="encabezado__acciones">
+            <li>
+                <a class="encabezado__accion" href="./perfil.html">
+                    <img src="./recursos/imagenes/usuario.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Mi cuenta</span>
+                </a>
+            </li>
+            <li>
+                <a class="encabezado__accion" href="./carrito.html">
+                    <img src="./recursos/imagenes/carrito-de-compras.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Carrito, cantidad de productos:</span>
+                    <span class="encabezado__contador" id="productos-seleccionados">0</span>
+                </a>
+            </li>
+        </ul>
+    </header>
+
+    <main id="contenido" class="contenido">
+        <header class="cabecera-pagina">
+            <h1 class="cabecera-pagina__titulo">Precios de contado</h1>
+            <p class="cabecera-pagina__bajada">Pagando en efectivo o transferencia, cada prenda cuesta un 24&nbsp;% menos que su precio de lista. Acá va la que más ahorro te da en pesos de cada categoría.</p>
+        </header>
+
+        <section aria-labelledby="titulo-ofertas">
+            <h2 class="visualmente-oculto" id="titulo-ofertas">Prendas con mayor ahorro</h2>
+            <ul class="grilla-productos" id="contenedor-ofertas">
+                <li class="grilla-productos__aviso">Cargando prendas…</li>
+            </ul>
+        </section>
+
+        <section class="condiciones" aria-labelledby="titulo-condiciones">
+            <h2 class="titulo-seccion" id="titulo-condiciones">Condiciones</h2>
+            <ul class="condiciones__lista">
+                <li>El precio de contado vale para pagos en efectivo o por transferencia bancaria.</li>
+                <li>Con tarjeta u otros medios se cobra el precio de lista.</li>
+                <li>Los precios valen hasta agotar el stock de cada talle y color.</li>
+            </ul>
+            <p><a class="boton boton--secundario" href="./catalogo.html">Ver el catálogo completo</a></p>
+        </section>
+
+        <dialog class="dialogo" id="dialogo" aria-labelledby="dialogo-titulo">
+            <h2 class="dialogo__titulo" id="dialogo-titulo">Producto agregado</h2>
+            <p class="dialogo__texto" id="dialogo-texto">La prenda se agregó al carrito.</p>
+            <form class="dialogo__acciones" method="dialog">
+                <button class="boton boton--secundario" type="submit" value="seguir">Seguir comprando</button>
+                <a class="boton boton--primario" href="./carrito.html">Ir al carrito</a>
+            </form>
+        </dialog>
+    </main>
+
+    <footer class="pie">
+        <div class="pie__marca">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria" width="71" height="48" loading="lazy">
+            <p>Ropa urbana en Córdoba, con envíos a todo el país.</p>
+        </div>
+
+        <nav class="pie__nav" aria-label="Secciones del sitio">
+            <h2 class="pie__titulo">Secciones</h2>
+            <ul class="pie__lista">
+                <li><a href="./catalogo.html">Catálogo</a></li>
+                <li><a href="./ofertas.html">Ofertas</a></li>
+                <li><a href="./carrito.html">Carrito</a></li>
+                <li><a href="./perfil.html">Mi cuenta</a></li>
+            </ul>
+        </nav>
+
+        <section class="pie__contacto" aria-labelledby="titulo-pie-contacto">
+            <h2 class="pie__titulo" id="titulo-pie-contacto">Local</h2>
+            <address>
+                Caseros 100, Barrio Centro<br>
+                Córdoba Capital
+            </address>
+            <p><a href="./contacto.html">Escribinos una consulta</a></p>
+        </section>
+
+        <p class="pie__legal"><small>&copy; 2026 CBA.URBAN. Todos los derechos reservados.</small></p>
+    </footer>
+
+</body>
+
+</html>

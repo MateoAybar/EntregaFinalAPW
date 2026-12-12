@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Foto no disponible">
-  <rect width="400" height="500" fill="#ece9e4"/>
-  <path d="M150 170l30-25h40l30 25 45 20-18 45-27-10v150H150V225l-27 10-18-45z" fill="none" stroke="#b5ada3" stroke-width="6" stroke-linejoin="round"/>
-  <text x="200" y="440" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#8a8178" letter-spacing="2">FOTO PRÓXIMAMENTE</text>
-</svg>

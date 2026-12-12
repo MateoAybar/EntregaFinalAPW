@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Catálogo de CBA.URBAN con filtros por categoría, talle y precio.">
+    <title>Catálogo | CBA.URBAN</title>
+    <link rel="icon" href="./recursos/imagenes/logo-urban-horizontal.png" type="image/png">
+    <link rel="preload" href="./recursos/fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./recursos/estilos/base.css">
+    <link rel="stylesheet" href="./recursos/estilos/catalogo.css">
+    <script type="module" src="./recursos/js/encabezado.js"></script>
+    <script type="module" src="./recursos/js/catalogo.js"></script>
+</head>
+
+<body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+    <aside class="barra-anuncio" aria-label="Beneficios">
+        <p>Envíos a todo el país. Pagando en efectivo o transferencia ahorrás un 24&nbsp;% sobre el precio de lista.</p>
+    </aside>
+
+    <header class="encabezado">
+        <a class="encabezado__logo" href="./index.html">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria, ir al inicio" width="71" height="48">
+        </a>
+
+        <button class="encabezado__menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
+            <img src="./recursos/imagenes/menu-hamburguesa.svg" alt="" width="22" height="22">
+            <span class="visualmente-oculto">Abrir menú</span>
+        </button>
+
+        <nav class="encabezado__nav" id="menu-principal" aria-label="Navegación principal">
+            <ul class="encabezado__lista">
+                <li><a class="encabezado__enlace" href="./index.html">Inicio</a></li>
+                <li><a class="encabezado__enlace" href="./catalogo.html" aria-current="page">Catálogo</a></li>
+                <li><a class="encabezado__enlace" href="./ofertas.html">Ofertas</a></li>
+                <li><a class="encabezado__enlace" href="./contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+
+        <form class="buscador" action="./catalogo.html" method="get" role="search">
+            <label class="visualmente-oculto" for="buscar-nav">Buscar prendas</label>
+            <input class="buscador__campo" type="search" id="buscar-nav" name="q" placeholder="Buscar prendas" autocomplete="off">
+            <button class="buscador__boton" type="submit">Buscar</button>
+        </form>
+
+        <ul class="encabezado__acciones">
+            <li>
+                <a class="encabezado__accion" href="./perfil.html">
+                    <img src="./recursos/imagenes/usuario.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Mi cuenta</span>
+                </a>
+            </li>
+            <li>
+                <a class="encabezado__accion" href="./carrito.html">
+                    <img src="./recursos/imagenes/carrito-de-compras.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Carrito, cantidad de productos:</span>
+                    <span class="encabezado__contador" id="productos-seleccionados">0</span>
+                </a>
+            </li>
+        </ul>
+    </header>
+
+    <main id="contenido" class="contenido">
+        <header class="cabecera-pagina">
+            <h1 class="cabecera-pagina__titulo">Catálogo</h1>
+            <p class="cabecera-pagina__bajada" id="resumen-catalogo" aria-live="polite">Cargando prendas…</p>
+        </header>
+
+        <div class="catalogo">
+            <details class="filtros" id="panel-filtros">
+                <summary class="filtros__resumen">Filtrar</summary>
+                <form class="filtros__formulario" id="form-filtros" role="search" aria-label="Filtros del catálogo">
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="filtro-categoria">Categoría</label>
+                        <select class="campo__control" id="filtro-categoria" name="cat">
+                            <option value="todas">Todas las categorías</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="filtro-talle">Talle</label>
+                        <select class="campo__control" id="filtro-talle" name="talle">
+                            <option value="todos">Todos los talles</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <p class="campo__fila">
+                            <label class="campo__etiqueta" for="filtro-precio">Precio máximo</label>
+                            <output class="campo__valor" id="valor-precio" for="filtro-precio"></output>
+                        </p>
+                        <input class="campo__control campo__control--rango" type="range" id="filtro-precio" name="precio" min="0" max="100000" step="1000" value="100000">
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="filtro-orden">Ordenar por</label>
+                        <select class="campo__control" id="filtro-orden" name="orden">
+                            <option value="nombre">Nombre</option>
+                            <option value="precio-asc">Menor precio</option>
+                            <option value="precio-desc">Mayor precio</option>
+                        </select>
+                    </div>
+
+                    <button class="boton boton--primario filtros__aplicar" type="submit">Ver resultados</button>
+                    <button class="boton boton--secundario filtros__limpiar" type="button" id="boton-limpiar-filtros">Quitar filtros</button>
+                </form>
+            </details>
+
+            <section class="catalogo__resultados" aria-labelledby="titulo-prendas">
+                <h2 class="visualmente-oculto" id="titulo-prendas">Prendas</h2>
+                <ul class="grilla-productos" id="contenedor-productos">
+                    <li class="grilla-productos__aviso">Cargando prendas…</li>
+                </ul>
+            </section>
+        </div>
+
+        <dialog class="dialogo" id="dialogo" aria-labelledby="dialogo-titulo">
+            <h2 class="dialogo__titulo" id="dialogo-titulo">Producto agregado</h2>
+            <p class="dialogo__texto" id="dialogo-texto">La prenda se agregó al carrito.</p>
+            <form class="dialogo__acciones" method="dialog">
+                <button class="boton boton--secundario" type="submit" value="seguir">Seguir comprando</button>
+                <a class="boton boton--primario" href="./carrito.html">Ir al carrito</a>
+            </form>
+        </dialog>
+    </main>
+
+    <footer class="pie">
+        <div class="pie__marca">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria" width="71" height="48" loading="lazy">
+            <p>Ropa urbana en Córdoba, con envíos a todo el país.</p>
+        </div>
+
+        <nav class="pie__nav" aria-label="Secciones del sitio">
+            <h2 class="pie__titulo">Secciones</h2>
+            <ul class="pie__lista">
+                <li><a href="./catalogo.html">Catálogo</a></li>
+                <li><a href="./ofertas.html">Ofertas</a></li>
+                <li><a href="./carrito.html">Carrito</a></li>
+                <li><a href="./perfil.html">Mi cuenta</a></li>
+            </ul>
+        </nav>
+
+        <section class="pie__contacto" aria-labelledby="titulo-pie-contacto">
+            <h2 class="pie__titulo" id="titulo-pie-contacto">Local</h2>
+            <address>
+                Caseros 100, Barrio Centro<br>
+                Córdoba Capital
+            </address>
+            <p><a href="./contacto.html">Escribinos una consulta</a></p>
+        </section>
+
+        <p class="pie__legal"><small>&copy; 2026 CBA.URBAN. Todos los derechos reservados.</small></p>
+    </footer>
+
+</body>
+
+</html>

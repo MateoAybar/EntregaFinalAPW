@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CBA.URBAN: ropa urbana en Córdoba. Remeras, buzos, jeans y accesorios con stock real.">
+    <title>Inicio | CBA.URBAN</title>
+    <link rel="icon" href="./recursos/imagenes/logo-urban-horizontal.png" type="image/png">
+    <link rel="preload" href="./recursos/fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./recursos/estilos/base.css">
+    <link rel="stylesheet" href="./recursos/estilos/inicio.css">
+    <script type="module" src="./recursos/js/encabezado.js"></script>
+</head>
+
+<body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+    <aside class="barra-anuncio" aria-label="Beneficios">
+        <p>Envíos a todo el país. Pagando en efectivo o transferencia ahorrás un 24&nbsp;% sobre el precio de lista.</p>
+    </aside>
+
+    <header class="encabezado">
+        <a class="encabezado__logo" href="./index.html">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria, ir al inicio" width="71" height="48">
+        </a>
+
+        <button class="encabezado__menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
+            <img src="./recursos/imagenes/menu-hamburguesa.svg" alt="" width="22" height="22">
+            <span class="visualmente-oculto">Abrir menú</span>
+        </button>
+
+        <nav class="encabezado__nav" id="menu-principal" aria-label="Navegación principal">
+            <ul class="encabezado__lista">
+                <li><a class="encabezado__enlace" href="./index.html" aria-current="page">Inicio</a></li>
+                <li><a class="encabezado__enlace" href="./catalogo.html">Catálogo</a></li>
+                <li><a class="encabezado__enlace" href="./ofertas.html">Ofertas</a></li>
+                <li><a class="encabezado__enlace" href="./contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+
+        <form class="buscador" action="./catalogo.html" method="get" role="search">
+            <label class="visualmente-oculto" for="buscar-nav">Buscar prendas</label>
+            <input class="buscador__campo" type="search" id="buscar-nav" name="q" placeholder="Buscar prendas" autocomplete="off">
+            <button class="buscador__boton" type="submit">Buscar</button>
+        </form>
+
+        <ul class="encabezado__acciones">
+            <li>
+                <a class="encabezado__accion" href="./perfil.html">
+                    <img src="./recursos/imagenes/usuario.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Mi cuenta</span>
+                </a>
+            </li>
+            <li>
+                <a class="encabezado__accion" href="./carrito.html">
+                    <img src="./recursos/imagenes/carrito-de-compras.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Carrito, cantidad de productos:</span>
+                    <span class="encabezado__contador" id="productos-seleccionados">0</span>
+                </a>
+            </li>
+        </ul>
+    </header>
+
+    <main id="contenido" class="contenido contenido--inicio">
+        <section class="portada" aria-labelledby="titulo-portada">
+            <div class="portada__texto">
+                <h1 class="portada__titulo" id="titulo-portada">Ropa urbana hecha para Córdoba</h1>
+                <p class="portada__bajada">Remeras, buzos, jeans y accesorios con stock real. Elegís talle y color, armás el pedido y lo confirmamos por WhatsApp.</p>
+                <p class="portada__acciones">
+                    <a class="boton boton--primario" href="./catalogo.html">Ver catálogo</a>
+                    <a class="boton boton--secundario" href="./ofertas.html">Precios de contado</a>
+                </p>
+            </div>
+            <div class="portada__fotos">
+                <img class="portada__foto" src="./recursos/imagenes/fit-urban-hombre.png" alt="Modelo con remera clara oversize y pantalón cargo negro" width="295" height="328">
+                <img class="portada__foto portada__foto--desplazada" src="./recursos/imagenes/fit-urban-mujer.png" alt="Modelo con remera clara y pantalón cargo gris" width="358" height="348">
+            </div>
+        </section>
+
+        <section class="categorias" aria-labelledby="titulo-categorias">
+            <h2 class="titulo-seccion" id="titulo-categorias">Comprá por categoría</h2>
+            <ul class="categorias__lista">
+                <li class="categoria">
+                    <a class="categoria__enlace" href="./catalogo.html?cat=remeras">
+                        <img class="categoria__imagen" src="./recursos/imagenes/remera-negra-urban.png" alt="" width="355" height="321" loading="lazy">
+                        <span class="categoria__nombre">Remeras</span>
+                    </a>
+                </li>
+                <li class="categoria">
+                    <a class="categoria__enlace" href="./catalogo.html?cat=buzos y abrigos">
+                        <img class="categoria__imagen" src="./recursos/imagenes/buzo-gris-urban.png" alt="" width="348" height="348" loading="lazy">
+                        <span class="categoria__nombre">Buzos y abrigos</span>
+                    </a>
+                </li>
+                <li class="categoria">
+                    <a class="categoria__enlace" href="./catalogo.html?cat=pantalones">
+                        <img class="categoria__imagen" src="./recursos/imagenes/cargo-urban-negro.png" alt="" width="342" height="345" loading="lazy">
+                        <span class="categoria__nombre">Pantalones</span>
+                    </a>
+                </li>
+                <li class="categoria">
+                    <a class="categoria__enlace" href="./catalogo.html?cat=camperas">
+                        <img class="categoria__imagen" src="./recursos/imagenes/campera-real-tree.png" alt="" width="1254" height="1254" loading="lazy">
+                        <span class="categoria__nombre">Camperas</span>
+                    </a>
+                </li>
+            </ul>
+            <p class="categorias__mas"><a href="./catalogo.html">Ver las 15 categorías en el catálogo</a></p>
+        </section>
+
+        <section class="beneficio" aria-labelledby="titulo-beneficio">
+            <p class="etiqueta-precio etiqueta-precio--grande" aria-hidden="true"><span class="etiqueta-precio__monto">-24&nbsp;%</span></p>
+            <div>
+                <h2 class="titulo-seccion" id="titulo-beneficio">Pagá menos en efectivo o transferencia</h2>
+                <p>Todos los precios del catálogo son de contado. Con tarjeta u otros medios de pago se cobra el precio de lista, que figura debajo de cada prenda.</p>
+                <p><a class="boton boton--secundario" href="./ofertas.html">Ver los mayores ahorros</a></p>
+            </div>
+        </section>
+
+        <section class="pasos" aria-labelledby="titulo-pasos">
+            <h2 class="titulo-seccion" id="titulo-pasos">Cómo comprar</h2>
+            <ol class="pasos__lista">
+                <li class="paso">
+                    <h3 class="paso__titulo">Elegí la prenda</h3>
+                    <p>Filtrá por categoría y talle. Solo ves lo que tiene stock.</p>
+                </li>
+                <li class="paso">
+                    <h3 class="paso__titulo">Armá el carrito</h3>
+                    <p>Indicá color, talle y cantidad, y completá los datos de entrega.</p>
+                </li>
+                <li class="paso">
+                    <h3 class="paso__titulo">Confirmá por WhatsApp</h3>
+                    <p>El pedido nos llega armado y te respondemos para coordinar el pago y el envío.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <footer class="pie">
+        <div class="pie__marca">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria" width="71" height="48" loading="lazy">
+            <p>Ropa urbana en Córdoba, con envíos a todo el país.</p>
+        </div>
+
+        <nav class="pie__nav" aria-label="Secciones del sitio">
+            <h2 class="pie__titulo">Secciones</h2>
+            <ul class="pie__lista">
+                <li><a href="./catalogo.html">Catálogo</a></li>
+                <li><a href="./ofertas.html">Ofertas</a></li>
+                <li><a href="./carrito.html">Carrito</a></li>
+                <li><a href="./perfil.html">Mi cuenta</a></li>
+            </ul>
+        </nav>
+
+        <section class="pie__contacto" aria-labelledby="titulo-pie-contacto">
+            <h2 class="pie__titulo" id="titulo-pie-contacto">Local</h2>
+            <address>
+                Caseros 100, Barrio Centro<br>
+                Córdoba Capital
+            </address>
+            <p><a href="./contacto.html">Escribinos una consulta</a></p>
+        </section>
+
+        <p class="pie__legal"><small>&copy; 2026 CBA.URBAN. Todos los derechos reservados.</small></p>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,84 @@
+/* Ficha de producto: foto, precio en etiqueta y formulario de compra. */
+
+.ficha {
+    display: grid;
+    gap: var(--espacio-6);
+}
+
+.ficha__aviso {
+    padding: var(--espacio-6);
+    background: var(--color-superficie);
+}
+
+.ficha__media {
+    position: relative;
+    background: var(--color-hormigon);
+}
+
+.ficha__imagen {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+}
+
+.ficha__datos {
+    display: grid;
+    gap: var(--espacio-4);
+    align-content: start;
+}
+
+.ficha__titulo {
+    font-size: var(--texto-titulo);
+    font-stretch: 75%;
+    text-transform: uppercase;
+    line-height: 0.95;
+}
+
+.ficha__categoria {
+    color: var(--color-texto-suave);
+    font-weight: 600;
+}
+
+.ficha__precios {
+    display: grid;
+    gap: var(--espacio-2);
+    justify-items: start;
+    padding: var(--espacio-2) 0;
+}
+
+.ficha__precios .etiqueta-precio {
+    --agujero: var(--color-fondo);
+}
+
+.ficha__lista {
+    color: var(--color-texto-suave);
+}
+
+.ficha__stock {
+    min-height: 1.5em;
+    font-weight: 700;
+}
+
+.ficha__formulario {
+    display: grid;
+    gap: var(--espacio-4);
+    padding: var(--espacio-5);
+    background: var(--color-superficie);
+}
+
+.ficha__cantidad {
+    max-width: 7rem;
+}
+
+@media (min-width: 48em) {
+    .ficha {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--espacio-7);
+    }
+
+    .ficha__media {
+        position: sticky;
+        top: 6rem;
+        align-self: start;
+    }
+}

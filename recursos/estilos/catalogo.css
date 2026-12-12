@@ -1,0 +1,89 @@
+/* Catálogo y precios de contado: panel de filtros y grilla de resultados. */
+
+.catalogo {
+    display: grid;
+    gap: var(--espacio-5);
+}
+
+.filtros {
+    align-self: start;
+    background: var(--color-superficie);
+    border: 1px solid var(--color-hormigon);
+}
+
+.filtros__resumen {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--espacio-2) var(--espacio-4);
+    font-weight: 800;
+    list-style: none;
+}
+
+.filtros__resumen::-webkit-details-marker {
+    display: none;
+}
+
+.filtros__resumen::after {
+    content: "+";
+    font-size: var(--texto-medio);
+    transition: transform var(--duracion-media) var(--curva-salida);
+}
+
+.filtros[open] .filtros__resumen::after {
+    transform: rotate(45deg);
+}
+
+.filtros[open] .filtros__formulario {
+    animation: desplegar var(--duracion-media) var(--curva-salida);
+}
+
+.filtros__formulario {
+    display: grid;
+    gap: var(--espacio-4);
+    padding: 0 var(--espacio-4) var(--espacio-4);
+}
+
+.filtros__aplicar,
+.filtros__limpiar {
+    width: 100%;
+}
+
+.condiciones {
+    margin-top: var(--espacio-8);
+    max-width: var(--ancho-texto);
+}
+
+.condiciones__lista {
+    display: grid;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-5);
+    padding-left: var(--espacio-5);
+}
+
+/* en escritorio los filtros quedan fijos a la izquierda */
+@media (min-width: 64em) {
+    .catalogo {
+        grid-template-columns: 15rem 1fr;
+        gap: var(--espacio-6);
+    }
+
+    .filtros {
+        position: sticky;
+        top: 6rem;
+    }
+
+    .filtros__resumen {
+        pointer-events: none;
+    }
+
+    .filtros__resumen::after {
+        content: none;
+    }
+
+    /* en escritorio los filtros se aplican al instante: el botón no hace falta */
+    .filtros__aplicar {
+        display: none;
+    }
+}
