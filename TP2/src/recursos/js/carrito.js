@@ -5,7 +5,10 @@ import {
     guardarCarrito,
     vaciarCarrito,
     renderizarDetalleProducto,
-    obtenerIdProductoSeleccionado
+    obtenerIdProductoSeleccionado,
+    escaparHTML,
+    formatearPrecio,
+    stockDisponible
 } from './funciones.js'
 
 let productosUrban = []
@@ -48,6 +51,68 @@ if (contenedorDetalle && productosCargados) {
 
         // el formulario se crea dentro de renderizarDetalleProducto().
         const formCompra = document.querySelector('.form-compra')
+        const selectColor = document.getElementById('select-color')
+        const selectTalle = document.getElementById('select-talle')
+        const inputCantidad = document.getElementById('input-cantidad')
+        const textoStock = document.getElementById('stock-detalle')
+        const errorCompra = document.getElementById('error-compra')
+
+        // unidades de esta variante que ya están en el carrito.
+        function cantidadEnCarrito(color, talle) {
+            return obtenerCarrito()
+                .filter((item) => item.id === producto.id && item.color === color && item.talle === talle)
+                .reduce((total, item) => total + item.cantidad, 0)
+        }
+
+        // muestra solo los talles con stock para el color elegido.
+        function actualizarTalles() {
+            const tallesDelColor = producto.variantes
+                .filter((variante) => variante.color === selectColor.value)
+                .map((variante) => variante.talle)
+
+            selectTalle.innerHTML = '<option value="">Seleccionar talle</option>'
+            producto.talles
+                .filter((talle) => tallesDelColor.includes(talle))
+                .forEach((talle) => {
+                    const opcion = document.createElement('option')
+                    opcion.value = talle
+                    opcion.textContent = talle
+                    selectTalle.appendChild(opcion)
+                })
+
+            if (selectTalle.options.length === 2) {
+                selectTalle.selectedIndex = 1
+            }
+            actualizarStock()
+        }
+
+        function actualizarStock() {
+            errorCompra.textContent = ''
+            if (!selectTalle.value) {
+                textoStock.textContent = ''
+                inputCantidad.removeAttribute('max')
+                return
+            }
+
+            const stock = stockDisponible(producto, selectColor.value, selectTalle.value)
+            if (stock === null) {
+                textoStock.textContent = 'Stock disponible'
+                inputCantidad.removeAttribute('max')
+                return
+            }
+
+            const disponible = stock - cantidadEnCarrito(selectColor.value, selectTalle.value)
+            textoStock.textContent = disponible > 0
+                ? `${disponible} ${disponible === 1 ? 'unidad disponible' : 'unidades disponibles'}`
+                : 'Ya agregaste todas las unidades disponibles de esta variante'
+            inputCantidad.max = Math.max(disponible, 1)
+        }
+
+        if (selectColor && selectTalle) {
+            selectColor.addEventListener('change', actualizarTalles)
+            selectTalle.addEventListener('change', actualizarStock)
+            actualizarTalles()
+        }
 
         if (formCompra) {
             formCompra.addEventListener('submit', (evento) => {
@@ -55,9 +120,25 @@ if (contenedorDetalle && productosCargados) {
 
                 const datosCompra = new FormData(formCompra)
                 const cantidad = Number(datosCompra.get('cantidad'))
+                const color = datosCompra.get('color')
+                const talle = datosCompra.get('talle')
+
+                if (!talle) {
+                    errorCompra.textContent = 'Elegí un talle.'
+                    selectTalle.focus()
+                    return
+                }
 
                 if (!Number.isInteger(cantidad) || cantidad < 1) {
-                    alert('Ingresá una cantidad válida.')
+                    errorCompra.textContent = 'Ingresá una cantidad válida.'
+                    inputCantidad.focus()
+                    return
+                }
+
+                const stock = stockDisponible(producto, color, talle)
+                if (stock !== null && cantidad + cantidadEnCarrito(color, talle) > stock) {
+                    errorCompra.textContent = 'No hay stock suficiente para esa cantidad.'
+                    inputCantidad.focus()
                     return
                 }
 
@@ -66,8 +147,8 @@ if (contenedorDetalle && productosCargados) {
                 // guardamos la variante y la cantidad elegidas.
                 carrito.push({
                     id: producto.id,
-                    talle: datosCompra.get('talle'),
-                    color: datosCompra.get('color'),
+                    talle,
+                    color,
                     cantidad
                 })
 
@@ -114,6 +195,14 @@ if (contenedorCarrito && productosCargados) {
             tituloCarrito.textContent = `MI CARRITO (${cantidadTotal})`
         }
 
+        // descartar líneas de productos que ya no existen (por ejemplo, de una versión anterior del catálogo).
+        const carritoValido = carrito.filter((linea) => productosUrban.some((item) => item.id === linea.id))
+        if (carritoValido.length !== carrito.length) {
+            guardarCarrito(carritoValido)
+            renderizarPaginaCarrito()
+            return
+        }
+
         // mostrar un mensaje y totales en cero si no hay productos.
         if (carrito.length === 0) {
             contenedorCarrito.innerHTML = `
@@ -158,11 +247,11 @@ if (contenedorCarrito && productosCargados) {
 
                 carritoHTML += `
                     <article>
-                        <img src="${producto.imagen}" alt="${producto.nombre}">
+                        <img src="${escaparHTML(producto.imagen)}" alt="${escaparHTML(producto.nombre)}">
                         <div>
-                            <h4>${producto.nombre}</h4>
-                            <p>Color: ${linea.color} · Talle: ${linea.talle}</p>
-                            <p>Precio unitario: $${producto.precio}</p>
+                            <h4>${escaparHTML(producto.nombre)}</h4>
+                            <p>Color: ${escaparHTML(linea.color)} · Talle: ${escaparHTML(linea.talle)}</p>
+                            <p>Precio unitario: ${formatearPrecio(producto.precio)}</p>
                         </div>
                         <div>
                             <span>Cantidad: ${cantidad}</span>
@@ -181,10 +270,10 @@ if (contenedorCarrito && productosCargados) {
         const costoEnvio = costoEnvioFijo
         const total = subtotal + costoEnvio
 
-        if (resumenSubtotal) resumenSubtotal.textContent = `$${subtotal}`
-        if (resumenEnvio) resumenEnvio.textContent = `$${costoEnvio}`
-        if (resumenTotal) resumenTotal.textContent = `$${total}`
-        if (costoEnvioTexto) costoEnvioTexto.textContent = `Costo de envío estimado: $${costoEnvio}`
+        if (resumenSubtotal) resumenSubtotal.textContent = formatearPrecio(subtotal)
+        if (resumenEnvio) resumenEnvio.textContent = formatearPrecio(costoEnvio)
+        if (resumenTotal) resumenTotal.textContent = formatearPrecio(total)
+        if (costoEnvioTexto) costoEnvioTexto.textContent = `Costo de envío estimado: ${formatearPrecio(costoEnvio)}`
 
         // eliminar solo la variante seleccionada.
         const botonesEliminar = contenedorCarrito.querySelectorAll('.boton-eliminar')
@@ -199,23 +288,24 @@ if (contenedorCarrito && productosCargados) {
         })
     }
 
-    // botones de productos sugeridos: agregar una unidad al carrito.
-    const botonesSugeridos = document.querySelectorAll('.boton-sugerido')
-    botonesSugeridos.forEach((boton) => {
-        boton.addEventListener('click', () => {
-            const idSugerido = Number(boton.dataset.id)
-            const producto = productosUrban.find((item) => {
-                return item.id === idSugerido
-            })
+    // productos sugeridos: tres prendas al azar que no estén en el carrito, con link a su detalle.
+    const contenedorSugeridos = document.getElementById('contenedor-sugeridos')
+    if (contenedorSugeridos) {
+        const idsEnCarrito = obtenerCarrito().map((linea) => linea.id)
+        const sugeridos = productosUrban
+            .filter((producto) => !idsEnCarrito.includes(producto.id))
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
 
-            if (producto) {
-                const carrito = obtenerCarrito()
-                carrito.push({ id: producto.id, talle: producto.talles[0], color: producto.colores[0], cantidad: 1 })
-                guardarCarrito(carrito)
-                renderizarPaginaCarrito()
-            }
-        })
-    })
+        contenedorSugeridos.innerHTML = sugeridos.map((producto) => `
+            <article>
+                <img src="${escaparHTML(producto.imagen)}" alt="${escaparHTML(producto.nombre)}" loading="lazy">
+                <h4>${escaparHTML(producto.nombre)}</h4>
+                <p>${formatearPrecio(producto.precio)}</p>
+                <a href="producto.html?id=${encodeURIComponent(producto.id)}" class="boton-sugerido">Ver producto</a>
+            </article>
+        `).join('')
+    }
 
     // la confirmación solo debe vaciar el carrito después de guardar el pedido.
     if (formCheckout) {
@@ -277,17 +367,17 @@ if (confirmacionCompra) {
     } else {
         let productosHTML = ''
         pedido.articulos.forEach((articulo) => {
-            productosHTML += `<li>${articulo.nombre} - talle ${articulo.talle}, color ${articulo.color}, cantidad ${articulo.cantidad}</li>`
+            productosHTML += `<li>${escaparHTML(articulo.nombre)} - talle ${escaparHTML(articulo.talle)}, color ${escaparHTML(articulo.color)}, cantidad ${articulo.cantidad}</li>`
         })
 
         confirmacionCompra.innerHTML = `
             <h2>Pedido confirmado</h2>
-            <p>Gracias, ${pedido.nombre}.</p>
-            <p>Dirección de entrega: ${pedido.direccion}</p>
+            <p>Gracias, ${escaparHTML(pedido.nombre)}.</p>
+            <p>Dirección de entrega: ${escaparHTML(pedido.direccion)}</p>
             <ul>${productosHTML}</ul>
-            <p>Subtotal: $${pedido.subtotal}</p>
-            <p>Envío estimado: $${pedido.envio}</p>
-            <p>Total: <strong>$${pedido.total}</strong></p>
+            <p>Subtotal: ${formatearPrecio(pedido.subtotal)}</p>
+            <p>Envío estimado: ${formatearPrecio(pedido.envio)}</p>
+            <p>Total: <strong>${formatearPrecio(pedido.total)}</strong></p>
             <p>Esta compra es una simulación. No se procesó un pago real.</p>
             <p><a href="catalogo.html">Seguir comprando</a></p>
         `

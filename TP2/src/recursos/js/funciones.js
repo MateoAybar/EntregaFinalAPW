@@ -1,23 +1,54 @@
+// evita que un texto de la base se interprete como HTML al insertarlo en la página.
+function escaparHTML(texto) {
+    return String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+}
+
+// 20000 -> "$ 20.000"
+function formatearPrecio(valor) {
+    const numero = Number(valor) || 0
+    return `$ ${Math.round(numero).toLocaleString('es-AR')}`
+}
+
+// stock de una combinación color + talle. null significa que no se conoce (datos del JSON local).
+function stockDisponible(producto, color, talle) {
+    const variante = producto.variantes.find((item) => item.color === color && item.talle === talle)
+    if (!variante) return 0
+    return variante.stock
+}
+
 function renderizarCatalogo(contenedor, productos) {
     if (!contenedor) {
         return
     }
-
-    let productosHTML = ''
 
     if (productos.length === 0) {
         contenedor.innerHTML = '<p>No hay productos que coincidan con la búsqueda.</p>'
         return
     }
 
+    let productosHTML = ''
+
     productos.forEach((producto) => {
+        const id = escaparHTML(producto.id)
+        const nombre = escaparHTML(producto.nombre)
+        const precioLista = producto.precioLista
+            ? `<p class="precio-lista">${formatearPrecio(producto.precioLista)} con otros medios de pago</p>`
+            : ''
+
         productosHTML += `
         <article class="articulo-catalogo">
-            <img class="imagen-catalogo" src="${producto.imagen}" alt="${producto.nombre}">
-            <h4>${producto.nombre}</h4>
-            <p>$${producto.precio}</p>
-            <a href="producto.html?id=${producto.id}" class="enlace-ver-producto" data-id="${producto.id}">Ver producto</a>
-            <button class="boton-agregar-producto" data-id="${producto.id}">Añadir al carro</button>
+            <img class="imagen-catalogo" src="${escaparHTML(producto.imagen)}" alt="${nombre}" loading="lazy">
+            <h4>${nombre}</h4>
+            <p class="precio-contado">${formatearPrecio(producto.precio)}</p>
+            ${precioLista}
+            <p class="talles-catalogo">Talles: ${producto.talles.map(escaparHTML).join(' · ')}</p>
+            <a href="producto.html?id=${encodeURIComponent(producto.id)}" class="enlace-ver-producto" data-id="${id}">Ver producto</a>
+            <button class="boton-agregar-producto" data-id="${id}">${producto.variantes.length === 1 ? 'Añadir al carro' : 'Elegir talle y color'}</button>
         </article>
         `
     })
@@ -27,7 +58,7 @@ function renderizarCatalogo(contenedor, productos) {
 
 function filtrarPorTalle(productos, talle) {
     return productos.filter((producto) => {
-        return producto.talles.includes(talle.toUpperCase())
+        return producto.talles.some((item) => String(item).toUpperCase() === String(talle).toUpperCase())
     })
 }
 
@@ -58,50 +89,54 @@ function renderizarDetalleProducto(contenedor, producto) {
         return
     }
 
-    // bucle para los talles disponibles de la prenda seleccionada.
-    let opcionesTalles = '<option value="">Seleccionar talle</option>'
-    producto.talles.forEach((talle) => {
-        opcionesTalles += `<option value="${talle}">${talle}</option>`
-    })
-
+    // los talles se completan según el color elegido (ver carrito.js).
     let opcionesColores = ''
     producto.colores.forEach((color) => {
-        opcionesColores += `<option value="${color}">${color}</option>`
+        opcionesColores += `<option value="${escaparHTML(color)}">${escaparHTML(color)}</option>`
     })
+
+    const nombre = escaparHTML(producto.nombre)
+    const precioLista = producto.precioLista
+        ? `<p class="precio-lista">${formatearPrecio(producto.precioLista)} con tarjeta u otros medios de pago</p>`
+        : ''
+    const descripcion = producto.descripcion
+        ? `<p class="descripcion">${escaparHTML(producto.descripcion)}</p>`
+        : ''
 
     const detalleHTML = `
         <!-- imagenes -->
         <section class="producto-imagenes">
-            <img src="${producto.imagen}" alt="${producto.nombre}">
+            <img src="${escaparHTML(producto.imagen)}" alt="${nombre}">
         </section>
 
         <!-- datos y configuración de compra -->
         <section class="producto-datos">
-            <h2>${producto.nombre}</h2>
-            <p class="precio">Precio: $${producto.precio}</p>
-            <p class="cuotas">3 cuotas sin interés</p>
-            <p><strong>Stock disponible</strong></p>
+            <h2>${nombre}</h2>
+            <p class="precio">${formatearPrecio(producto.precio)} <span>en efectivo o transferencia</span></p>
+            ${precioLista}
+            <p id="stock-detalle" aria-live="polite"></p>
 
-            <p class="descripcion">Descripcion: ${producto.descripcion}</p>
+            ${descripcion}
 
             <!-- formulario de compra -->
-            <form class="form-compra" action="carrito.html" method="get">
-                <input type="hidden" name="id" value="${producto.id}">
-                
+            <form class="form-compra" action="carrito.html" method="get" novalidate>
+                <input type="hidden" name="id" value="${escaparHTML(producto.id)}">
+
                 <label for="select-color">Color:</label>
                 <select id="select-color" name="color" required>
                     ${opcionesColores}
                 </select>
-                
+
                 <label for="select-talle">Talle:</label>
                 <select id="select-talle" name="talle" required>
-                    ${opcionesTalles}
+                    <option value="">Seleccionar talle</option>
                 </select>
-                
+
                 <label for="input-cantidad">Cantidad:</label>
                 <input type="number" id="input-cantidad" name="cantidad" value="1" min="1" required>
-                
-                <button type="submit" id="boton-agregar-detalle" data-id="${producto.id}">Agregar al carrito</button>
+
+                <p id="error-compra" class="mensaje-error" role="alert"></p>
+                <button type="submit" id="boton-agregar-detalle" data-id="${escaparHTML(producto.id)}">Agregar al carrito</button>
             </form>
 
             <!-- guía de medidas -->
@@ -175,7 +210,7 @@ function obtenerIdProductoSeleccionado() {
         const parametros = new URLSearchParams(window.location.search)
         const idParam = parametros.get('id')
         if (idParam) {
-            return parseInt(idParam)
+            return idParam
         }
     } catch (error) {
         console.log(error)
@@ -184,13 +219,13 @@ function obtenerIdProductoSeleccionado() {
     try {
         const idGuardado = localStorage.getItem('productoSeleccionado')
         if (idGuardado) {
-            return parseInt(idGuardado)
+            return idGuardado
         }
     } catch (error) {
         console.log(error)
     }
 
-    return 1
+    return null
 }
 
 // funciones para persistencia y lectura del carrito.
@@ -215,9 +250,16 @@ function normalizarCarrito(carrito) {
 
     carrito.forEach((articulo) => {
         // el formato anterior guardaba solamente el identificador del producto.
-        const linea = typeof articulo === 'number'
-            ? { id: articulo, talle: 'Sin especificar', color: 'Sin especificar', cantidad: 1 }
-            : { id: Number(articulo.id), talle: articulo.talle || 'Sin especificar', color: articulo.color || 'Sin especificar', cantidad: Math.max(1, Number(articulo.cantidad) || 1) }
+        if (!articulo || typeof articulo !== 'object') {
+            return
+        }
+
+        const linea = {
+            id: String(articulo.id ?? ''),
+            talle: articulo.talle || 'Sin especificar',
+            color: articulo.color || 'Sin especificar',
+            cantidad: Math.max(1, Math.floor(Number(articulo.cantidad)) || 1)
+        }
 
         const existente = carritoNormalizado.find((item) => {
             return item.id === linea.id && item.talle === linea.talle && item.color === linea.color
@@ -225,7 +267,7 @@ function normalizarCarrito(carrito) {
 
         if (existente) {
             existente.cantidad += linea.cantidad
-        } else if (Number.isFinite(linea.id)) {
+        } else if (linea.id !== '') {
             carritoNormalizado.push(linea)
         }
     })
@@ -250,6 +292,9 @@ function vaciarCarrito() {
 }
 
 export {
+    escaparHTML,
+    formatearPrecio,
+    stockDisponible,
     renderizarCatalogo,
     renderizarDetalleProducto,
     obtenerIdProductoSeleccionado,

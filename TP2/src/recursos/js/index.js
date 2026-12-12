@@ -1,18 +1,18 @@
-import { cargarProductos } from './productos.js'
+import { cargarProductos, ordenarTalles } from './productos.js'
 import {
     renderizarCatalogo,
     filtrarPorTalle,
     filtrarPorCategoria,
     filtrarPorTexto,
     obtenerCarrito,
-    guardarCarrito
+    guardarCarrito,
+    escaparHTML
 } from './funciones.js'
 
-let productosEnCarro = obtenerCarrito()
 let productosUrban = []
 let productosCargados = false
 
-const contenedorProductos = document.getElementById("contenedor-productos")
+const contenedorProductos = document.getElementById('contenedor-productos')
 const dialogo = document.getElementById('dialogo')
 const productosSeleccionados = document.getElementById('productos-seleccionados')
 const botonFiltrar = document.getElementById('boton-aplicar-filtros')
@@ -20,6 +20,10 @@ const botonLimpiar = document.getElementById('boton-limpiar-filtros')
 const selectCategoria = document.getElementById('filtro-categoria')
 const selectTalle = document.getElementById('filtro-talle')
 const buscar = document.getElementById('buscar-nav')
+
+if (contenedorProductos) {
+    contenedorProductos.innerHTML = '<p aria-live="polite">Cargando productos...</p>'
+}
 
 try {
     productosUrban = await cargarProductos()
@@ -31,16 +35,27 @@ try {
     }
 }
 
-// inicializar el contador en el header con la cantidad actual (inicia en 0 si está vacío).
-if (productosSeleccionados) {
-    productosSeleccionados.textContent = `(${productosEnCarro.reduce((total, item) => total + item.cantidad, 0)})`
+function actualizarContador() {
+    if (productosSeleccionados) {
+        const cantidad = obtenerCarrito().reduce((total, item) => total + item.cantidad, 0)
+        productosSeleccionados.textContent = `(${cantidad})`
+    }
 }
 
-// renderizamos el catálogo completo.
-if (productosCargados) {
-    const parametros = new URLSearchParams(window.location.search)
-    if (buscar) buscar.value = parametros.get('q') || ''
-    actualizarCatalogo()
+// arma las opciones de un select a partir de los datos cargados.
+function completarOpciones(select, valores) {
+    if (!select) return
+
+    const primeraOpcion = select.options[0]
+    select.innerHTML = ''
+    select.appendChild(primeraOpcion)
+
+    valores.forEach((valor) => {
+        const opcion = document.createElement('option')
+        opcion.value = valor
+        opcion.textContent = valor.charAt(0).toUpperCase() + valor.slice(1)
+        select.appendChild(opcion)
+    })
 }
 
 function actualizarCatalogo() {
@@ -62,54 +77,78 @@ function actualizarCatalogo() {
     asignarEventosBotones()
 }
 
-// función para asociar eventos a los botones de cada producto.
+// agrega al carrito si el producto tiene una sola variante; si tiene varias, lleva al detalle para elegir.
 function asignarEventosBotones() {
-    const botonesProducto = contenedorProductos.querySelectorAll('.boton-agregar-producto')
+    if (!contenedorProductos) return
 
-    botonesProducto.forEach((boton) => {
-        boton.addEventListener('click', (evento) => {
-            const idProducto = parseInt(boton.dataset.id)
-            const producto = productosUrban.find((item) => item.id === idProducto)
+    contenedorProductos.querySelectorAll('.boton-agregar-producto').forEach((boton) => {
+        boton.addEventListener('click', () => {
+            const producto = productosUrban.find((item) => item.id === boton.dataset.id)
             if (!producto) return
-            productosEnCarro.push({ id: producto.id, talle: producto.talles[0], color: producto.colores[0], cantidad: 1 })
-            guardarCarrito(productosEnCarro)
-            console.log(productosEnCarro)
 
-            if (productosSeleccionados) {
-                productosSeleccionados.textContent = `(${productosEnCarro.reduce((total, item) => total + item.cantidad, 0)})`
+            if (producto.variantes.length !== 1) {
+                localStorage.setItem('productoSeleccionado', producto.id)
+                window.location.href = `producto.html?id=${encodeURIComponent(producto.id)}`
+                return
             }
 
-            if (dialogo) {
-                dialogo.showModal()
+            const variante = producto.variantes[0]
+            const carrito = obtenerCarrito()
+            const enCarrito = carrito
+                .filter((item) => item.id === producto.id && item.talle === variante.talle && item.color === variante.color)
+                .reduce((total, item) => total + item.cantidad, 0)
+
+            if (variante.stock !== null && enCarrito >= variante.stock) {
+                mostrarDialogo('Sin stock suficiente', `Ya tenés en el carrito todas las unidades disponibles de ${producto.nombre}.`)
+                return
             }
+
+            carrito.push({ id: producto.id, talle: variante.talle, color: variante.color, cantidad: 1 })
+            guardarCarrito(carrito)
+            actualizarContador()
+            mostrarDialogo('Producto añadido', `Se añadió ${producto.nombre} al carrito de compras.`)
         })
     })
 
-    const enlacesVer = contenedorProductos.querySelectorAll('.enlace-ver-producto')
-    enlacesVer.forEach((enlace) => {
-        enlace.addEventListener('click', (evento) => {
-            const id = parseInt(enlace.dataset.id)
-            localStorage.setItem('productoSeleccionado', id)
+    contenedorProductos.querySelectorAll('.enlace-ver-producto').forEach((enlace) => {
+        enlace.addEventListener('click', () => {
+            localStorage.setItem('productoSeleccionado', enlace.dataset.id)
         })
     })
+}
+
+function mostrarDialogo(titulo, mensaje) {
+    if (!dialogo) return
+    dialogo.querySelector('h2').textContent = titulo
+    dialogo.querySelector('p').innerHTML = escaparHTML(mensaje)
+    dialogo.showModal()
+}
+
+actualizarContador()
+
+if (productosCargados) {
+    const categorias = [...new Set(productosUrban.map((producto) => producto.categoria))].sort()
+    const talles = [...new Set(productosUrban.flatMap((producto) => producto.talles))]
+    completarOpciones(selectCategoria, categorias)
+    completarOpciones(selectTalle, ordenarTalles(talles))
+
+    const parametros = new URLSearchParams(window.location.search)
+    if (buscar) buscar.value = parametros.get('q') || ''
+    actualizarCatalogo()
 }
 
 // eventos de filtrado.
 if (botonFiltrar) {
-    botonFiltrar.addEventListener('click', (evento) => {
-        actualizarCatalogo()
-    })
+    botonFiltrar.addEventListener('click', actualizarCatalogo)
 }
 
-if (botonLimpiar) {
-    botonLimpiar.addEventListener('click', (evento) => {
-        if (selectCategoria) {
-            selectCategoria.value = 'todas'
-        }
-        if (selectTalle) {
-            selectTalle.value = 'todos'
-        }
+if (selectCategoria) selectCategoria.addEventListener('change', actualizarCatalogo)
+if (selectTalle) selectTalle.addEventListener('change', actualizarCatalogo)
 
+if (botonLimpiar) {
+    botonLimpiar.addEventListener('click', () => {
+        if (selectCategoria) selectCategoria.value = 'todas'
+        if (selectTalle) selectTalle.value = 'todos'
         if (buscar) buscar.value = ''
         actualizarCatalogo()
     })
