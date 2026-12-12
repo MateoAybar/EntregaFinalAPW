@@ -1,4 +1,4 @@
-/* Página de inicio: portada, franja en movimiento, vitrinas con carrusel, categorías, beneficio y pasos. */
+/* Página de inicio: banner de promociones, franja en movimiento, vitrinas con carrusel, categorías, beneficio y pasos. */
 
 /* minmax(0, 1fr) evita que el ancho de los carruseles estire toda la página */
 .contenido--inicio {
@@ -9,7 +9,6 @@
 }
 
 /* las secciones del inicio se centran; la franja y los carruseles ocupan todo el ancho */
-.portada,
 .vitrina__cabecera,
 .categorias,
 .beneficio,
@@ -20,70 +19,166 @@
     padding-inline: var(--espacio-4);
 }
 
-/* portada ------------------------------------------------------------------ */
+/* banner de promociones ------------------------------------------------------ */
 
-.portada {
+.destacados {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-negro);
+}
+
+/* sin JavaScript las diapositivas se ven una debajo de la otra */
+.js .destacados__diapositivas {
+    display: grid;
+}
+
+.diapositiva {
+    position: relative;
     display: grid;
     gap: var(--espacio-6);
     align-items: center;
-    padding-top: var(--espacio-6);
+    align-content: center;
+    min-height: min(46rem, 88vh);
+    padding: var(--espacio-7) var(--espacio-4) var(--espacio-8);
 }
 
-.portada__titulo {
+.js .diapositiva {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 600ms var(--curva-salida), visibility 0s 600ms;
+}
+
+.js .diapositiva--activa {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 600ms var(--curva-salida);
+}
+
+.diapositiva__texto {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: var(--ancho-maximo);
+    margin-inline: auto;
+}
+
+.diapositiva__etiqueta {
+    display: inline-block;
+    margin-bottom: var(--espacio-4);
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radio-pildora);
+    background: var(--color-navidad);
+    color: var(--color-blanco);
+    font-size: var(--texto-chico);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.diapositiva__titulo {
     display: grid;
     font-family: var(--fuente-display);
     font-weight: 400;
-    font-size: clamp(5rem, 26vw, 11rem);
+    font-size: clamp(4.5rem, 22vw, 10.5rem);
     line-height: 0.86;
     text-transform: uppercase;
 }
 
-/* cada línea del título sube desde abajo, una después de otra */
-.portada__linea {
-    display: block;
-    animation: subir-linea 900ms var(--curva-salida) both;
-}
-
-.portada__linea:nth-child(2) {
-    animation-delay: 120ms;
-}
-
-.portada__linea:nth-child(3) {
-    animation-delay: 240ms;
-    font-size: 0.55em;
-    line-height: 1.05;
-}
-
-.portada__linea--contorno {
+.diapositiva__linea--contorno {
     color: transparent;
-    -webkit-text-stroke: 2px var(--color-negro);
+    -webkit-text-stroke: 2px var(--color-blanco);
 }
 
-.portada__bajada {
+.diapositiva--navidad .diapositiva__linea--contorno {
+    -webkit-text-stroke-color: var(--color-beige);
+}
+
+.diapositiva__linea--chica {
+    margin-top: var(--espacio-2);
+    font-size: 0.42em;
+    line-height: 1;
+}
+
+.diapositiva__linea--gigante {
+    font-size: 1.6em;
+    line-height: 0.85;
+}
+
+.diapositiva__bajada {
     max-width: 30rem;
     margin-top: var(--espacio-5);
     font-size: 1.125rem;
-    color: var(--color-texto-suave);
-    animation: entrar 800ms var(--curva-salida) 400ms both;
 }
 
-.portada__acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espacio-3);
+.diapositiva__reglas {
+    display: grid;
+    gap: var(--espacio-1);
     margin-top: var(--espacio-5);
-    animation: entrar 800ms var(--curva-salida) 520ms both;
+    padding: 0;
+    list-style: none;
+    font-size: 1.25rem;
 }
 
-.portada__fotos {
+.diapositiva__acciones {
+    margin-top: var(--espacio-5);
+}
+
+/* al activarse, el texto entra línea por línea */
+.diapositiva--activa .diapositiva__etiqueta,
+.diapositiva--activa .diapositiva__linea,
+.diapositiva--activa .diapositiva__bajada,
+.diapositiva--activa .diapositiva__reglas,
+.diapositiva--activa .cuenta-regresiva,
+.diapositiva--activa .diapositiva__acciones {
+    animation: subir-linea 900ms var(--curva-salida) both;
+}
+
+.diapositiva--activa .diapositiva__linea:nth-child(2) { animation-delay: 100ms; }
+.diapositiva--activa .diapositiva__linea:nth-child(3) { animation-delay: 200ms; }
+.diapositiva--activa .diapositiva__bajada { animation-delay: 300ms; }
+.diapositiva--activa .diapositiva__reglas { animation-delay: 300ms; }
+.diapositiva--activa .cuenta-regresiva { animation-delay: 380ms; }
+.diapositiva--activa .diapositiva__acciones { animation-delay: 450ms; }
+
+/* temas de cada diapositiva */
+.diapositiva--navidad {
+    background: radial-gradient(120% 90% at 85% 10%, #2a0a0d 0%, var(--color-negro) 60%);
+    color: var(--color-blanco);
+}
+
+.diapositiva--navidad .diapositiva__bajada {
+    color: #d0d0d0;
+}
+
+.diapositiva--contado {
+    background: var(--color-beige);
+    color: var(--color-negro);
+}
+
+.diapositiva--carteras {
+    background: var(--color-navidad);
+    color: var(--color-blanco);
+}
+
+.diapositiva--carteras .diapositiva__etiqueta {
+    background: var(--color-negro);
+}
+
+/* fotos de la diapositiva de Navidad */
+.diapositiva__fotos {
     position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--espacio-3);
+    width: 100%;
+    max-width: min(34rem, 80%);
+    margin-inline: auto;
     padding-bottom: var(--espacio-6);
 }
 
-.portada__foto {
+.diapositiva__foto {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
@@ -91,15 +186,198 @@
     background: var(--color-gris);
 }
 
-.portada__foto--1 {
-    rotate: -3deg;
-    animation: entrar-foto 1s var(--curva-salida) 200ms both;
+.diapositiva__foto--1 {
+    rotate: -4deg;
 }
 
-.portada__foto--2 {
+.diapositiva__foto--2 {
     margin-top: var(--espacio-7);
-    rotate: 3deg;
-    animation: entrar-foto 1s var(--curva-salida) 350ms both;
+    rotate: 4deg;
+}
+
+.diapositiva--activa .diapositiva__foto--1 {
+    animation: entrar-foto 1s var(--curva-salida) 150ms both;
+}
+
+.diapositiva--activa .diapositiva__foto--2 {
+    animation: entrar-foto 1s var(--curva-salida) 300ms both;
+}
+
+/* prendas flotando en la diapositiva de contado */
+.diapositiva__prendas {
+    position: relative;
+    display: none;
+    height: 100%;
+    min-height: 26rem;
+}
+
+.diapositiva__prenda {
+    position: absolute;
+    width: 52%;
+    border-radius: var(--radio);
+    box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.5);
+    animation: flotar 6s ease-in-out infinite;
+}
+
+.diapositiva__prenda--1 { top: 0; left: 4%; rotate: -8deg; }
+.diapositiva__prenda--2 { top: 18%; right: 0; rotate: 6deg; animation-delay: -2s; }
+.diapositiva__prenda--3 { bottom: 0; left: 26%; rotate: -2deg; animation-delay: -4s; }
+
+/* cartel gigante de la promo carteras */
+.diapositiva__cartel {
+    position: relative;
+    z-index: 2;
+    display: none;
+    font-family: var(--fuente-display);
+    font-size: clamp(8rem, 17vw, 15rem);
+    line-height: 0.82;
+    text-align: right;
+    text-transform: uppercase;
+}
+
+.diapositiva__cartel span {
+    display: block;
+}
+
+.diapositiva__cartel-contorno {
+    color: transparent;
+    -webkit-text-stroke: 3px var(--color-blanco);
+}
+
+.diapositiva--activa .diapositiva__cartel span {
+    animation: subir-linea 1s var(--curva-salida) both;
+}
+
+.diapositiva--activa .diapositiva__cartel span + span {
+    animation-delay: 150ms;
+}
+
+/* cuenta regresiva a Navidad */
+.cuenta-regresiva {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-top: var(--espacio-4);
+    color: var(--color-beige);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.cuenta-regresiva[hidden] {
+    display: none;
+}
+
+.cuenta-regresiva__numero {
+    font-family: var(--fuente-display);
+    font-size: 2.25rem;
+    line-height: 1;
+}
+
+/* nieve: canvas decorativo por encima del fondo y por debajo del texto */
+.nieve {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* controles: pausa y barras de progreso */
+.destacados__controles {
+    position: absolute;
+    left: 50%;
+    bottom: var(--espacio-5);
+    z-index: 3;
+    display: none;
+    align-items: center;
+    gap: var(--espacio-3);
+    padding: var(--espacio-1) var(--espacio-3);
+    border-radius: var(--radio-pildora);
+    background: rgb(0 0 0 / 0.6);
+    translate: -50% 0;
+}
+
+.js .destacados__controles {
+    display: flex;
+}
+
+.destacados__indicadores {
+    display: flex;
+    gap: var(--espacio-2);
+    padding: 0;
+    list-style: none;
+}
+
+.destacados__indicador {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
+.destacados__indicador::before,
+.destacados__indicador::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 4px;
+    border-radius: 2px;
+    translate: 0 -50%;
+}
+
+.destacados__indicador::before {
+    right: 0;
+    background: rgb(255 255 255 / 0.4);
+}
+
+.destacados__indicador::after {
+    width: 0;
+    background: var(--color-blanco);
+}
+
+/* la barra activa se llena durante el tiempo de la diapositiva */
+.destacados__indicador[aria-current="true"]::after {
+    animation: llenar var(--duracion-diapositiva, 6s) linear forwards;
+}
+
+.destacados--pausado .destacados__indicador[aria-current="true"]::after {
+    animation-play-state: paused;
+}
+
+.destacados__pausa {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
+/* ícono de pausa (dos barras) o de reproducir (triángulo) según el estado */
+.destacados__pausa-icono {
+    width: 0.75rem;
+    height: 0.85rem;
+    border-inline: 3px solid var(--color-blanco);
+}
+
+.destacados__pausa[aria-pressed="true"] .destacados__pausa-icono {
+    width: 0;
+    height: 0;
+    margin-left: 0.2rem;
+    border-block: 0.45rem solid transparent;
+    border-left: 0.7rem solid var(--color-blanco);
+    border-right: 0;
+}
+
+.destacados :focus-visible {
+    outline-color: var(--color-beige);
 }
 
 /* sello circular que gira despacio */
@@ -112,7 +390,7 @@
 }
 
 .sello__fondo {
-    fill: var(--color-electrico);
+    fill: var(--color-beige);
 }
 
 .sello__giro {
@@ -121,7 +399,7 @@
 }
 
 .sello__texto {
-    fill: var(--color-blanco);
+    fill: var(--color-negro);
     font-family: var(--fuente);
     font-size: 15px;
     font-weight: 800;
@@ -129,9 +407,9 @@
 }
 
 .sello__numero {
-    fill: var(--color-blanco);
+    fill: var(--color-negro);
     font-family: var(--fuente-display);
-    font-size: 50px;
+    font-size: 44px;
 }
 
 /* franja gigante en movimiento ------------------------------------------------ */
@@ -256,7 +534,8 @@
 }
 
 .categoria__enlace:hover .categoria__nombre {
-    color: var(--color-electrico);
+    background: var(--color-negro);
+    color: var(--color-beige);
 }
 
 .categoria__enlace:hover::after,
@@ -343,6 +622,18 @@
     }
 }
 
+@keyframes flotar {
+    50% {
+        transform: translateY(-0.9rem);
+    }
+}
+
+@keyframes llenar {
+    to {
+        width: 100%;
+    }
+}
+
 @keyframes girar {
     to {
         transform: rotate(360deg);
@@ -354,10 +645,14 @@
     .sello__giro {
         animation: none;
     }
+
+    .nieve {
+        display: none;
+    }
 }
 
 @media (min-width: 48em) {
-    .portada,
+    .diapositiva,
     .vitrina__cabecera,
     .categorias,
     .beneficio,
@@ -391,8 +686,18 @@
 }
 
 @media (min-width: 64em) {
-    .portada {
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    .diapositiva {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
         gap: var(--espacio-7);
+        padding-inline: max(var(--espacio-6), calc((100% - var(--ancho-maximo)) / 2 + var(--espacio-6)));
+    }
+
+    .diapositiva__texto {
+        margin: 0;
+    }
+
+    .diapositiva__prendas,
+    .diapositiva__cartel {
+        display: block;
     }
 }

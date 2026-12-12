@@ -23,6 +23,8 @@ import {
 } from './validaciones.js'
 import { actualizarContador } from './encabezado.js'
 import { conectarGrilla } from './tarjetas.js'
+import { descuentoCarteras, armarMensajeWhatsapp, enlaceWhatsapp } from './promos.js'
+import { WHATSAPP_NUMERO, FIN_PROMOS } from './config.js'
 
 const COSTO_ENVIO_FIJO = 3500
 
@@ -178,6 +180,8 @@ if (contenedorCarrito && productosCargados) {
     const resumenSubtotal = document.getElementById('resumen-subtotal')
     const resumenEnvio = document.getElementById('resumen-envio')
     const resumenTotal = document.getElementById('resumen-total')
+    const filaDescuento = document.getElementById('fila-descuento')
+    const resumenDescuento = document.getElementById('resumen-descuento')
     const etiquetaTotal = resumenTotal.previousElementSibling
     const costoEnvioTexto = document.getElementById('costo-envio-texto')
     const codigoPostal = document.getElementById('cp-calc')
@@ -188,6 +192,15 @@ if (contenedorCarrito && productosCargados) {
 
     function medioElegido() {
         return medioPago?.value || 'efectivo'
+    }
+
+    // descuento de la promo carteras sobre las líneas del carrito, con el precio del medio de pago elegido.
+    function calcularDescuento(carrito, medio) {
+        const lineas = carrito.map((linea) => {
+            const producto = productosUrban.find((item) => item.id === linea.id)
+            return { categoria: producto.categoria, precio: precioSegunPago(producto, medio), cantidad: linea.cantidad }
+        })
+        return descuentoCarteras(lineas, new Date(), FIN_PROMOS)
     }
 
     function renderizarPaginaCarrito() {
@@ -213,6 +226,7 @@ if (contenedorCarrito && productosCargados) {
             resumenSubtotal.textContent = formatearPrecio(0)
             resumenEnvio.textContent = formatearPrecio(0)
             resumenTotal.textContent = formatearPrecio(0)
+            filaDescuento.hidden = true
             formCheckout.querySelector('[type="submit"]').disabled = true
             return
         }
@@ -242,9 +256,12 @@ if (contenedorCarrito && productosCargados) {
         }).join('')
 
         const subtotal = calcularSubtotal(carrito, productosUrban, medio)
+        const descuento = calcularDescuento(carrito, medio)
         resumenSubtotal.textContent = formatearPrecio(subtotal)
+        filaDescuento.hidden = descuento === 0
+        resumenDescuento.textContent = `− ${formatearPrecio(descuento)}`
         resumenEnvio.textContent = formatearPrecio(COSTO_ENVIO_FIJO)
-        resumenTotal.textContent = formatearPrecio(subtotal + COSTO_ENVIO_FIJO)
+        resumenTotal.textContent = formatearPrecio(subtotal - descuento + COSTO_ENVIO_FIJO)
         etiquetaTotal.textContent = medio === 'tarjeta' ? 'Total con tarjeta' : 'Total de contado'
     }
 
@@ -316,6 +333,7 @@ if (contenedorCarrito && productosCargados) {
         const datos = new FormData(formCheckout)
         const medio = medioElegido()
         const subtotal = calcularSubtotal(carrito, productosUrban, medio)
+        const descuento = calcularDescuento(carrito, medio)
         const pedido = {
             numero: Date.now().toString(36).toUpperCase(),
             fecha: new Date().toISOString(),
@@ -336,8 +354,9 @@ if (contenedorCarrito && productosCargados) {
                 }
             }),
             subtotal,
+            descuento,
             envio: COSTO_ENVIO_FIJO,
-            total: subtotal + COSTO_ENVIO_FIJO
+            total: subtotal - descuento + COSTO_ENVIO_FIJO
         }
 
         // se guarda antes de cambiar de página; la confirmación lo lee y recién ahí vacía el carrito.
@@ -370,16 +389,28 @@ if (confirmacionCompra) {
             <li>${escaparHTML(articulo.nombre)}: talle ${escaparHTML(articulo.talle)}, color ${escaparHTML(articulo.color)}, ${articulo.cantidad} × ${formatearPrecio(articulo.precio)}</li>
         `).join('')
 
+        const descuentoTexto = pedido.descuento > 0 ? ` − promo carteras ${formatearPrecio(pedido.descuento)}` : ''
+        const botonWhatsapp = WHATSAPP_NUMERO
+            ? `<a class="boton boton--primario boton--grande" id="enviar-whatsapp" href="${enlaceWhatsapp(WHATSAPP_NUMERO, armarMensajeWhatsapp(pedido))}" target="_blank" rel="noopener">Enviar pedido por WhatsApp <span class="boton__flecha" aria-hidden="true">→</span></a>`
+            : ''
+
         confirmacionCompra.innerHTML = `
-            <h1 class="aviso__titulo">Pedido registrado</h1>
-            <p>Gracias, ${escaparHTML(pedido.nombre)}. Tu pedido número <strong>${escaparHTML(pedido.numero)}</strong> quedó guardado.</p>
+            <h1 class="aviso__titulo">Pedido armado</h1>
+            <p>Gracias, ${escaparHTML(pedido.nombre)}. Tu pedido número <strong>${escaparHTML(pedido.numero)}</strong> quedó guardado. Mandalo por WhatsApp para que lo confirmemos y coordinemos el pago y el envío.</p>
             <ul class="aviso__lista">${articulosHTML}</ul>
             <p>Entrega: ${escaparHTML(pedido.direccion)} (CP ${escaparHTML(pedido.codigoPostal)}). Pago: ${nombresPago[pedido.medioPago] || pedido.medioPago}.</p>
-            <p>Subtotal ${formatearPrecio(pedido.subtotal)} + envío ${formatearPrecio(pedido.envio)} = <strong>${formatearPrecio(pedido.total)}</strong></p>
+            <p>Subtotal ${formatearPrecio(pedido.subtotal)}${descuentoTexto} + envío ${formatearPrecio(pedido.envio)} = <strong>${formatearPrecio(pedido.total)}</strong></p>
             <p class="aviso__acciones">
-                <a class="boton boton--secundario" href="./catalogo.html">Seguir comprando</a>
+                ${botonWhatsapp}
+                <a class="boton boton--secundario boton--grande" href="./catalogo.html">Seguir comprando</a>
             </p>
+            <p class="aviso__estado" id="estado-whatsapp" role="status" aria-live="polite"></p>
         `
+
+        // notificación en la interfaz cuando se abre WhatsApp.
+        document.getElementById('enviar-whatsapp')?.addEventListener('click', () => {
+            document.getElementById('estado-whatsapp').textContent = 'Abrimos WhatsApp con tu pedido. Si no se abrió, revisá que el navegador permita ventanas nuevas.'
+        })
 
         // historial para "Mi cuenta"
         try {

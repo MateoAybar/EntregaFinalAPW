@@ -104,6 +104,10 @@
     font-weight: 700;
 }
 
+.resumen__descuento td {
+    color: var(--color-ahorro);
+}
+
 .resumen__total th,
 .resumen__total td {
     border-bottom: 0;

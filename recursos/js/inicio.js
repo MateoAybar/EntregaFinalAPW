@@ -3,9 +3,19 @@ import { cargarProductos } from './productos.js'
 import { crearTarjetaProducto, stockTotal } from './funciones.js'
 import { conectarGrilla } from './tarjetas.js'
 import { activarCarrusel } from './carrusel.js'
+import { activarDestacados, activarCuentaRegresiva } from './destacados.js'
+import { activarNieve } from './nieve.js'
 
 const PRODUCTOS_POR_CARRUSEL = 10
 const vitrinas = document.querySelectorAll('.vitrina[data-categoria]')
+const destacados = document.querySelector('.destacados')
+
+// el banner no depende de los productos: se activa antes de cargarlos.
+if (destacados) {
+    activarDestacados(destacados)
+    activarCuentaRegresiva()
+    activarNieve(destacados.querySelector('.nieve'))
+}
 
 try {
     const productos = await cargarProductos()

@@ -1,5 +1,3 @@
-import { CANTIDAD_CUOTAS } from './config.js'
-
 // funciones compartidas: formato, filtros, armado de HTML y persistencia del carrito.
 // los filtros y el formato son funciones puras (no usan el DOM) y se prueban con node:test.
 
@@ -92,28 +90,17 @@ function porcentajeAhorro(producto) {
     return Math.round((1 - producto.precio / producto.precioLista) * 100)
 }
 
-// texto de la fila de cuotas: "3 cuotas de $ 9.167" o el total si no se conoce la cantidad.
-function textoCuotas(producto) {
-    if (!producto.precioCuota) return ''
-    if (CANTIDAD_CUOTAS > 1) return `${CANTIDAD_CUOTAS} × ${formatearPrecio(producto.precioCuota / CANTIDAD_CUOTAS)}`
-    return formatearPrecio(producto.precioCuota)
-}
-
-// cajas de precio: lista, contado (resaltado) y cuotas. se usan en tarjetas y en la ficha.
+// cajas de precio: lista y contado (resaltado). se usan en tarjetas y en la ficha.
 function crearPrecios(producto, grande = false) {
     const ahorro = porcentajeAhorro(producto)
     const lista = producto.precioLista
         ? `<div class="precios__fila"><dt>Lista</dt><dd>${formatearPrecio(producto.precioLista)}</dd></div>`
-        : ''
-    const cuotas = textoCuotas(producto)
-        ? `<div class="precios__fila"><dt>Cuotas</dt><dd>${textoCuotas(producto)}</dd></div>`
         : ''
 
     return `
         <dl class="precios${grande ? ' precios--grande' : ''}">
             ${lista}
             <div class="precios__fila precios__fila--contado"><dt>Efectivo${ahorro ? ` −${ahorro}&nbsp;%` : ''}</dt><dd>${formatearPrecio(producto.precio)}</dd></div>
-            ${cuotas}
         </dl>
     `
 }
@@ -336,7 +323,6 @@ export {
     stockDisponible,
     stockTotal,
     porcentajeAhorro,
-    textoCuotas,
     crearPrecios,
     filtrarPorTalle,
     filtrarPorCategoria,

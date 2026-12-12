@@ -10,9 +10,12 @@ const IMAGEN_POR_DEFECTO = './recursos/imagenes/sin-foto.svg'
 
 // número de WhatsApp del negocio en formato internacional, sin + ni espacios (ej. 5493511234567).
 // mientras esté vacío, el botón flotante y el envío del pedido por WhatsApp no se muestran.
-const WHATSAPP_NUMERO = ''
+const WHATSAPP_NUMERO = '5493513030297'
 
-// cantidad de cuotas en las que se divide el precio en cuotas. con 0 se muestra solo el total.
-const CANTIDAD_CUOTAS = 0
+// fin de las promos de Navidad (hora de Argentina).
+const FIN_PROMOS = '2026-12-31T23:59:59-03:00'
 
-export { SUPABASE_URL, SUPABASE_KEY, RUTA_JSON_LOCAL, IMAGEN_POR_DEFECTO, WHATSAPP_NUMERO, CANTIDAD_CUOTAS }
+// día de Navidad, para la cuenta regresiva del inicio.
+const NAVIDAD = '2026-12-25T00:00:00-03:00'
+
+export { SUPABASE_URL, SUPABASE_KEY, RUTA_JSON_LOCAL, IMAGEN_POR_DEFECTO, WHATSAPP_NUMERO, FIN_PROMOS, NAVIDAD }

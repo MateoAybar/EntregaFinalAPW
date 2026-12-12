@@ -44,7 +44,9 @@
     --color-fondo: #ffffff;
     --color-gris: #f1f1f1;
     --color-gris-medio: #d9d9d9;
-    --color-electrico: #2b3bff;
+    --color-beige: #d8c4a2;
+    --color-beige-claro: #f3ece0;
+    --color-navidad: #b0141f;
     --color-ahorro: #0d6b32;
     --color-ahorro-fondo: #e8f7ee;
     --color-alerta: #d7191f;
@@ -157,7 +159,7 @@ input[type="range"] {
 }
 
 :focus-visible {
-    outline: 3px solid var(--color-electrico);
+    outline: 3px solid var(--color-negro);
     outline-offset: 2px;
 }
 
@@ -200,8 +202,8 @@ address {
 /* cinta de anuncios: el texto se desplaza en loop; está duplicado para que no haya cortes */
 .cinta {
     overflow: hidden;
-    background: var(--color-electrico);
-    color: var(--color-blanco);
+    background: var(--color-beige);
+    color: var(--color-negro);
     font-size: var(--texto-chico);
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -239,7 +241,7 @@ address {
 }
 
 .encabezado :focus-visible {
-    outline-color: var(--color-blanco);
+    outline-color: var(--color-beige);
 }
 
 .encabezado__barra {
@@ -365,7 +367,7 @@ address {
 }
 
 .encabezado__enlace--destacado {
-    color: #9aa4ff;
+    color: var(--color-beige);
 }
 
 .buscador {
@@ -401,8 +403,8 @@ address {
 .buscador__boton {
     min-height: 2.75rem;
     padding: 0 var(--espacio-5);
-    background: var(--color-electrico);
-    color: var(--color-blanco);
+    background: var(--color-beige);
+    color: var(--color-negro);
     font-weight: 700;
     border: 0;
     border-radius: 0 var(--radio-pildora) var(--radio-pildora) 0;
@@ -547,8 +549,9 @@ address {
 }
 
 .boton--primario:hover {
-    background: var(--color-electrico);
-    border-color: var(--color-electrico);
+    background: var(--color-beige);
+    border-color: var(--color-negro);
+    color: var(--color-negro);
 }
 
 .boton--secundario {
@@ -568,9 +571,9 @@ address {
 }
 
 .boton--claro:hover {
-    background: var(--color-electrico);
-    border-color: var(--color-electrico);
-    color: var(--color-blanco);
+    background: var(--color-beige);
+    border-color: var(--color-beige);
+    color: var(--color-negro);
 }
 
 .boton--ancho {
@@ -754,7 +757,7 @@ address {
 }
 
 .opcion__control:focus-visible + .opcion__etiqueta {
-    outline: 3px solid var(--color-electrico);
+    outline: 3px solid var(--color-negro);
     outline-offset: 2px;
 }
 
@@ -913,7 +916,7 @@ address {
 }
 
 .tarjeta-producto:has(.tarjeta-producto__enlace:focus-visible) {
-    outline: 3px solid var(--color-electrico);
+    outline: 3px solid var(--color-negro);
     outline-offset: 4px;
 }
 
@@ -1059,6 +1062,15 @@ address {
     display: grid;
     gap: var(--espacio-2);
     padding-left: var(--espacio-5);
+}
+
+.aviso__estado {
+    color: var(--color-ahorro);
+    font-weight: 700;
+}
+
+.aviso__estado:empty {
+    display: none;
 }
 
 .aviso__acciones {
@@ -1217,6 +1229,10 @@ address {
 @media (min-width: 48em) {
     .contenido {
         padding-inline: var(--espacio-6);
+    }
+
+    .contenido--completo {
+        padding-inline: 0;
     }
 
     .grilla-productos {
