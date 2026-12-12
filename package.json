@@ -1,15 +1,26 @@
 {
-  "name": "aplicaciones-web",
+  "name": "cba-urban",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Tienda web de CBA.URBAN: catálogo con stock real, carrito y pedidos por WhatsApp. Entrega final de Aplicaciones Web 1 (IES Siglo 21).",
+  "type": "module",
   "scripts": {
-    "dev": "five-server"
+    "dev": "five-server",
+    "test": "node --test",
+    "test:cobertura": "node --test --experimental-test-coverage",
+    "validar:html": "npx --yes html-validate@9 \"*.html\""
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "tienda",
+    "ropa",
+    "catalogo",
+    "javascript"
+  ],
+  "author": "Mateo Aybar",
   "license": "ISC",
-  "dependencies": {
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
     "five-server": "^0.5.0"
   }
 }
