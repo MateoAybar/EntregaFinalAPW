@@ -81,69 +81,71 @@ if (contenedorDetalle && productosCargados) {
 
 function activarFormularioCompra(producto) {
     const formCompra = contenedorDetalle.querySelector('.ficha__formulario')
-    const selectColor = document.getElementById('select-color')
-    const selectTalle = document.getElementById('select-talle')
+    const radiosColor = [...formCompra.elements.color.length ? formCompra.elements.color : [formCompra.elements.color]]
+    const radiosTalle = [...formCompra.elements.talle.length ? formCompra.elements.talle : [formCompra.elements.talle]]
     const inputCantidad = document.getElementById('input-cantidad')
     const textoStock = document.getElementById('stock-detalle')
     const errorCompra = document.getElementById('error-compra')
 
-    // muestra solo los talles con stock para el color elegido.
+    const colorElegido = () => radiosColor.find((radio) => radio.checked)?.value
+    const talleElegido = () => radiosTalle.find((radio) => radio.checked)?.value
+
+    // habilita solo los talles con stock para el color elegido.
     function actualizarTalles() {
         const tallesDelColor = producto.variantes
-            .filter((variante) => variante.color === selectColor.value)
+            .filter((variante) => variante.color === colorElegido())
             .map((variante) => variante.talle)
 
-        selectTalle.replaceChildren(new Option('Elegí un talle', ''))
-        producto.talles
-            .filter((talle) => tallesDelColor.includes(talle))
-            .forEach((talle) => selectTalle.appendChild(new Option(talle, talle)))
+        radiosTalle.forEach((radio) => {
+            radio.disabled = !tallesDelColor.includes(radio.value)
+            radio.closest('.opcion').hidden = radio.disabled
+            if (radio.disabled) radio.checked = false
+        })
 
-        if (selectTalle.options.length === 2) {
-            selectTalle.selectedIndex = 1
-        }
+        const disponibles = radiosTalle.filter((radio) => !radio.disabled)
+        if (disponibles.length === 1) disponibles[0].checked = true
         actualizarStock()
     }
 
     function actualizarStock() {
         errorCompra.textContent = ''
-        selectTalle.removeAttribute('aria-invalid')
 
-        if (!selectTalle.value) {
-            textoStock.textContent = ''
+        if (!talleElegido()) {
+            textoStock.textContent = 'Elegí un talle para ver el stock.'
             inputCantidad.removeAttribute('max')
             return
         }
 
-        const stock = stockDisponible(producto, selectColor.value, selectTalle.value)
+        const stock = stockDisponible(producto, colorElegido(), talleElegido())
         if (stock === null) {
             textoStock.textContent = 'Disponible'
             inputCantidad.removeAttribute('max')
             return
         }
 
-        const disponible = stock - cantidadEnCarrito(producto.id, selectColor.value, selectTalle.value)
+        const disponible = stock - cantidadEnCarrito(producto.id, colorElegido(), talleElegido())
         textoStock.textContent = disponible > 0
             ? `${disponible} ${disponible === 1 ? 'unidad disponible' : 'unidades disponibles'}`
             : 'Ya agregaste todas las unidades de este talle y color.'
         inputCantidad.max = Math.max(disponible, 1)
     }
 
-    selectColor.addEventListener('change', actualizarTalles)
-    selectTalle.addEventListener('change', actualizarStock)
+    radiosColor.forEach((radio) => radio.addEventListener('change', actualizarTalles))
+    radiosTalle.forEach((radio) => radio.addEventListener('change', actualizarStock))
+
+    radiosColor[0].checked = true
     actualizarTalles()
 
     formCompra.addEventListener('submit', (evento) => {
         evento.preventDefault()
 
-        const datosCompra = new FormData(formCompra)
-        const cantidad = Number(datosCompra.get('cantidad'))
-        const color = datosCompra.get('color')
-        const talle = datosCompra.get('talle')
+        const cantidad = Number(inputCantidad.value)
+        const color = colorElegido()
+        const talle = talleElegido()
 
         if (!talle) {
             errorCompra.textContent = 'Elegí un talle.'
-            selectTalle.setAttribute('aria-invalid', 'true')
-            selectTalle.focus()
+            radiosTalle.find((radio) => !radio.disabled)?.focus()
             return
         }
 
@@ -165,7 +167,7 @@ function activarFormularioCompra(producto) {
         guardarCarrito(carrito)
         actualizarContador(true)
         actualizarStock()
-        mostrarDialogo('Producto agregado', `${producto.nombre}, talle ${talle}, color ${color}, ${cantidad} ${cantidad === 1 ? 'unidad' : 'unidades'}.`)
+        mostrarDialogo('Agregado al carrito', `${producto.nombre}, talle ${talle}, color ${color}, ${cantidad} ${cantidad === 1 ? 'unidad' : 'unidades'}.`)
     })
 }
 

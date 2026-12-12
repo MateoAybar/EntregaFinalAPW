@@ -1,37 +1,62 @@
-// comportamiento compartido por todas las páginas: menú del celular y contador del carrito.
+// comportamiento compartido por todas las páginas: menú, buscador, contador del carrito y WhatsApp.
 import { obtenerCarrito } from './funciones.js'
+import { WHATSAPP_NUMERO } from './config.js'
 
-// avisa al CSS que hay JavaScript, para ocultar el menú hasta que se abra con el botón.
+// avisa al CSS que hay JavaScript: el menú y el buscador se abren con sus botones.
 document.documentElement.classList.add('js')
 
+// menú del celular -------------------------------------------------------------------
 const botonMenu = document.querySelector('.encabezado__menu-boton')
 const menu = document.getElementById('menu-principal')
 
-function cerrarMenu() {
-    if (!botonMenu) return
-    botonMenu.setAttribute('aria-expanded', 'false')
-    botonMenu.querySelector('.visualmente-oculto').textContent = 'Abrir menú'
+function cambiarMenu(abrir) {
+    if (!botonMenu || !menu) return
+    botonMenu.setAttribute('aria-expanded', String(abrir))
+    botonMenu.querySelector('.visualmente-oculto').textContent = abrir ? 'Cerrar menú' : 'Abrir menú'
+    menu.classList.toggle('encabezado__nav--abierto', abrir)
 }
 
-if (botonMenu && menu) {
-    botonMenu.addEventListener('click', () => {
-        const abierto = botonMenu.getAttribute('aria-expanded') === 'true'
-        if (abierto) {
-            cerrarMenu()
-            return
-        }
-        botonMenu.setAttribute('aria-expanded', 'true')
-        botonMenu.querySelector('.visualmente-oculto').textContent = 'Cerrar menú'
-    })
+botonMenu?.addEventListener('click', () => {
+    cambiarMenu(botonMenu.getAttribute('aria-expanded') !== 'true')
+})
 
-    document.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Escape' && botonMenu.getAttribute('aria-expanded') === 'true') {
-            cerrarMenu()
-            botonMenu.focus()
-        }
-    })
+// buscador desplegable -------------------------------------------------------------------
+const botonBuscar = document.getElementById('boton-buscar')
+const panelBusqueda = document.getElementById('panel-busqueda')
+const campoBusqueda = document.getElementById('buscar-nav')
+
+function cambiarBuscador(abrir) {
+    if (!botonBuscar || !panelBusqueda) return
+    panelBusqueda.hidden = !abrir
+    botonBuscar.setAttribute('aria-expanded', String(abrir))
+    if (abrir) campoBusqueda?.focus()
 }
 
+// en el catálogo el buscador queda abierto, porque filtra la grilla mientras se escribe.
+const enCatalogo = document.getElementById('contenedor-productos') !== null
+if (panelBusqueda && !enCatalogo) {
+    panelBusqueda.hidden = true
+    botonBuscar?.setAttribute('aria-expanded', 'false')
+}
+
+botonBuscar?.addEventListener('click', () => {
+    cambiarBuscador(panelBusqueda.hidden)
+})
+
+// Escape cierra lo que esté abierto.
+document.addEventListener('keydown', (evento) => {
+    if (evento.key !== 'Escape') return
+
+    if (botonMenu?.getAttribute('aria-expanded') === 'true') {
+        cambiarMenu(false)
+        botonMenu.focus()
+    } else if (panelBusqueda && !panelBusqueda.hidden && !enCatalogo) {
+        cambiarBuscador(false)
+        botonBuscar.focus()
+    }
+})
+
+// contador del carrito -------------------------------------------------------------------
 const contador = document.getElementById('productos-seleccionados')
 
 // muestra la cantidad de unidades en el carrito. con saltar=true el número hace una animación corta.
@@ -55,5 +80,13 @@ actualizarContador()
 window.addEventListener('storage', (evento) => {
     if (evento.key === 'carrito') actualizarContador()
 })
+
+// botón flotante de WhatsApp: se muestra solo si hay un número configurado.
+const botonWhatsapp = document.getElementById('boton-whatsapp')
+if (botonWhatsapp && WHATSAPP_NUMERO) {
+    const mensaje = encodeURIComponent('Hola CBA.URBAN, tengo una consulta.')
+    botonWhatsapp.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${mensaje}`
+    botonWhatsapp.hidden = false
+}
 
 export { actualizarContador }

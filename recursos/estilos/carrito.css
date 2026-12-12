@@ -14,7 +14,7 @@
 
 .lista-carrito__aviso {
     padding: var(--espacio-6);
-    background: var(--color-superficie);
+    background: var(--color-gris);
 }
 
 .linea-carrito {
@@ -22,7 +22,7 @@
     grid-template-columns: 5rem 1fr;
     gap: var(--espacio-4);
     padding: var(--espacio-3);
-    background: var(--color-superficie);
+    background: var(--color-gris);
 }
 
 .linea-carrito--saliendo {
@@ -35,7 +35,7 @@
     width: 5rem;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    background: var(--color-hormigon);
+    background: var(--color-gris);
 }
 
 .linea-carrito__nombre {
@@ -65,7 +65,7 @@
     padding: 0 var(--espacio-2);
     background: none;
     border: 0;
-    color: var(--color-error);
+    color: var(--color-alerta);
     font-weight: 600;
     text-decoration: underline;
 }
@@ -75,8 +75,8 @@
     gap: var(--espacio-5);
     align-content: start;
     padding: var(--espacio-5);
-    background: var(--color-superficie);
-    border-top: 6px solid var(--color-kraft);
+    background: var(--color-gris);
+    border-top: 6px solid var(--color-negro);
 }
 
 .resumen .titulo-seccion {
@@ -91,7 +91,7 @@
 .resumen__tabla th,
 .resumen__tabla td {
     padding: var(--espacio-2) 0;
-    border-bottom: 1px solid var(--color-hormigon);
+    border-bottom: 1px solid var(--color-gris-medio);
 }
 
 .resumen__tabla th {

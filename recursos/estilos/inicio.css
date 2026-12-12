@@ -1,30 +1,70 @@
-/* Página de inicio: portada, categorías, beneficio de contado y pasos de compra. */
+/* Página de inicio: portada, franja en movimiento, vitrinas con carrusel, categorías, beneficio y pasos. */
 
+/* minmax(0, 1fr) evita que el ancho de los carruseles estire toda la página */
 .contenido--inicio {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--espacio-8);
+    overflow-x: clip;
 }
+
+/* las secciones del inicio se centran; la franja y los carruseles ocupan todo el ancho */
+.portada,
+.vitrina__cabecera,
+.categorias,
+.beneficio,
+.pasos {
+    width: 100%;
+    max-width: var(--ancho-maximo);
+    margin-inline: auto;
+    padding-inline: var(--espacio-4);
+}
+
+/* portada ------------------------------------------------------------------ */
 
 .portada {
     display: grid;
     gap: var(--espacio-6);
     align-items: center;
+    padding-top: var(--espacio-6);
 }
 
 .portada__titulo {
-    font-size: var(--texto-portada);
-    font-stretch: 62.5%;
-    font-weight: 900;
+    display: grid;
+    font-family: var(--fuente-display);
+    font-weight: 400;
+    font-size: clamp(5rem, 26vw, 11rem);
+    line-height: 0.86;
     text-transform: uppercase;
-    line-height: 0.9;
-    letter-spacing: -0.01em;
+}
+
+/* cada línea del título sube desde abajo, una después de otra */
+.portada__linea {
+    display: block;
+    animation: subir-linea 900ms var(--curva-salida) both;
+}
+
+.portada__linea:nth-child(2) {
+    animation-delay: 120ms;
+}
+
+.portada__linea:nth-child(3) {
+    animation-delay: 240ms;
+    font-size: 0.55em;
+    line-height: 1.05;
+}
+
+.portada__linea--contorno {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-negro);
 }
 
 .portada__bajada {
-    max-width: 32rem;
-    margin-top: var(--espacio-4);
-    font-size: var(--texto-medio);
+    max-width: 30rem;
+    margin-top: var(--espacio-5);
+    font-size: 1.125rem;
     color: var(--color-texto-suave);
+    animation: entrar 800ms var(--curva-salida) 400ms both;
 }
 
 .portada__acciones {
@@ -32,24 +72,127 @@
     flex-wrap: wrap;
     gap: var(--espacio-3);
     margin-top: var(--espacio-5);
+    animation: entrar 800ms var(--curva-salida) 520ms both;
 }
 
 .portada__fotos {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--espacio-3);
+    padding-bottom: var(--espacio-6);
 }
 
 .portada__foto {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    background: var(--color-hormigon);
+    border-radius: var(--radio);
+    background: var(--color-gris);
 }
 
-.portada__foto--desplazada {
-    margin-top: var(--espacio-7);
+.portada__foto--1 {
+    rotate: -3deg;
+    animation: entrar-foto 1s var(--curva-salida) 200ms both;
 }
+
+.portada__foto--2 {
+    margin-top: var(--espacio-7);
+    rotate: 3deg;
+    animation: entrar-foto 1s var(--curva-salida) 350ms both;
+}
+
+/* sello circular que gira despacio */
+.sello {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: clamp(7rem, 22vw, 10rem);
+    translate: -50% 0;
+}
+
+.sello__fondo {
+    fill: var(--color-electrico);
+}
+
+.sello__giro {
+    transform-origin: 100px 100px;
+    animation: girar 14s linear infinite;
+}
+
+.sello__texto {
+    fill: var(--color-blanco);
+    font-family: var(--fuente);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 2.6px;
+}
+
+.sello__numero {
+    fill: var(--color-blanco);
+    font-family: var(--fuente-display);
+    font-size: 50px;
+}
+
+/* franja gigante en movimiento ------------------------------------------------ */
+
+.franja {
+    overflow: hidden;
+    margin-inline: -2rem;
+    padding: var(--espacio-4) 0;
+    background: var(--color-negro);
+    color: var(--color-blanco);
+    rotate: -2deg;
+}
+
+.franja__pista {
+    display: flex;
+    gap: var(--espacio-6);
+    width: max-content;
+    font-family: var(--fuente-display);
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    line-height: 1;
+    text-transform: uppercase;
+    animation: desplazar 22s linear infinite;
+}
+
+.franja__contorno {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-blanco);
+}
+
+/* vitrinas con carrusel ------------------------------------------------------------- */
+
+.vitrina__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--espacio-3) var(--espacio-5);
+    margin-bottom: var(--espacio-4);
+}
+
+.vitrina__titulo {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 0.9;
+}
+
+.vitrina__ver {
+    margin-right: auto;
+    padding-block: var(--espacio-2);
+    font-weight: 800;
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* el carrusel arranca alineado con el título y llega hasta el borde de la pantalla */
+.vitrina .carrusel {
+    padding-inline: max(var(--espacio-4), calc((100% - var(--ancho-maximo)) / 2 + var(--espacio-4)));
+    scroll-padding-inline: max(var(--espacio-4), calc((100% - var(--ancho-maximo)) / 2 + var(--espacio-4)));
+}
+
+/* categorías ------------------------------------------------------------------ */
 
 .categorias__lista {
     display: grid;
@@ -63,60 +206,98 @@
     position: relative;
     display: block;
     overflow: hidden;
+    border-radius: var(--radio);
     background: #e9e9e7;
-    color: var(--color-texto);
     text-decoration: none;
 }
 
 .categoria__imagen {
     width: 100%;
-    aspect-ratio: 1;
+    aspect-ratio: 3 / 4;
     object-fit: cover;
+    transition: transform var(--duracion-larga) var(--curva-salida);
+}
+
+/* el nombre gigante va como un sticker blanco sobre la foto, así se lee sobre prendas oscuras */
+.categoria__nombre {
+    position: absolute;
+    left: var(--espacio-2);
+    bottom: var(--espacio-3);
+    padding: 0.05em 0.2em 0;
+    background: var(--color-blanco);
+    color: var(--color-negro);
+    rotate: -2deg;
+    font-family: var(--fuente-display);
+    font-size: clamp(1.75rem, 7vw, 3rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    transition: color var(--duracion-media);
+}
+
+.categoria__enlace::after {
+    content: "→";
+    position: absolute;
+    top: var(--espacio-3);
+    right: var(--espacio-3);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--color-negro);
+    color: var(--color-blanco);
+    font-weight: 800;
+    transform: scale(0) rotate(-90deg);
     transition: transform var(--duracion-media) var(--curva-salida);
 }
 
-.categoria__nombre {
-    display: block;
-    padding: var(--espacio-3) var(--espacio-4);
-    background: var(--color-superficie);
-    border-top: 2px solid var(--color-tinta);
-    font-size: var(--texto-medio);
-    font-weight: 800;
-    font-stretch: 87.5%;
-}
-
 .categoria__enlace:hover .categoria__imagen {
-    transform: scale(1.04);
+    transform: scale(1.08);
 }
 
 .categoria__enlace:hover .categoria__nombre {
-    background: var(--color-tinta);
-    color: var(--color-superficie);
+    color: var(--color-electrico);
 }
 
-.categorias__mas {
-    margin-top: var(--espacio-4);
+.categoria__enlace:hover::after,
+.categoria__enlace:focus-visible::after {
+    transform: none;
 }
+
+/* beneficio de contado --------------------------------------------------------- */
 
 .beneficio {
     display: grid;
     gap: var(--espacio-5);
     align-items: center;
-    padding: var(--espacio-6) var(--espacio-5);
-    background: var(--color-superficie);
+    width: calc(100% - 2 * var(--espacio-4));
+    padding-block: var(--espacio-7);
+    overflow: hidden;
+    background: var(--color-negro);
+    color: var(--color-blanco);
+    border-radius: calc(var(--radio) * 2);
 }
 
-.beneficio p + p {
-    margin-top: var(--espacio-4);
+.beneficio__numero {
+    color: #22c55e;
+    font-family: var(--fuente-display);
+    font-size: clamp(6rem, 22vw, 15rem);
+    line-height: 0.8;
 }
 
-.beneficio .etiqueta-precio {
-    justify-self: start;
+.beneficio__texto p + p {
+    margin-top: var(--espacio-5);
 }
+
+.beneficio__texto p:first-of-type {
+    color: #cfcfcf;
+}
+
+/* pasos de compra ---------------------------------------------------------------- */
 
 .pasos__lista {
     display: grid;
-    gap: var(--espacio-5);
+    gap: var(--espacio-6);
     padding: 0;
     list-style: none;
     counter-reset: paso;
@@ -125,28 +306,82 @@
 /* los pasos sí son una secuencia, por eso van numerados */
 .paso {
     counter-increment: paso;
-    padding-top: var(--espacio-3);
-    border-top: 2px solid var(--color-tinta);
 }
 
-.paso__titulo::before {
-    content: counter(paso) ". ";
-    color: var(--color-kraft-oscuro);
+.paso::before {
+    content: "0" counter(paso);
+    display: block;
+    margin-bottom: var(--espacio-2);
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-negro);
+    font-family: var(--fuente-display);
+    font-size: 5rem;
+    line-height: 0.9;
 }
 
 .paso__titulo {
     margin-bottom: var(--espacio-2);
-    font-size: var(--texto-medio);
+    font-family: var(--fuente-display);
+    font-weight: 400;
+    font-size: 1.75rem;
+    text-transform: uppercase;
+}
+
+/* animaciones propias del inicio ------------------------------------------------------ */
+
+@keyframes subir-linea {
+    from {
+        opacity: 0;
+        transform: translateY(60%) skewY(6deg);
+    }
+}
+
+@keyframes entrar-foto {
+    from {
+        opacity: 0;
+        transform: translateY(3rem) scale(0.92);
+    }
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .franja__pista,
+    .sello__giro {
+        animation: none;
+    }
 }
 
 @media (min-width: 48em) {
+    .portada,
+    .vitrina__cabecera,
+    .categorias,
+    .beneficio,
+    .pasos {
+        padding-inline: var(--espacio-6);
+    }
+
+    .vitrina .carrusel {
+        padding-inline: max(var(--espacio-6), calc((100% - var(--ancho-maximo)) / 2 + var(--espacio-6)));
+        scroll-padding-inline: max(var(--espacio-6), calc((100% - var(--ancho-maximo)) / 2 + var(--espacio-6)));
+    }
+
     .categorias__lista {
         grid-template-columns: repeat(4, 1fr);
+    }
+
+    .categoria__nombre {
+        font-size: clamp(1.75rem, 3.2vw, 3rem);
     }
 
     .beneficio {
         grid-template-columns: auto 1fr;
         gap: var(--espacio-7);
+        width: calc(100% - 2 * var(--espacio-6));
         padding: var(--espacio-7);
     }
 
@@ -157,7 +392,7 @@
 
 @media (min-width: 64em) {
     .portada {
-        grid-template-columns: 1.1fr 1fr;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
         gap: var(--espacio-7);
     }
 }

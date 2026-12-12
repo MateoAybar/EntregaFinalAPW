@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Foto no disponible">
-  <rect width="400" height="500" fill="#e4e2dd"/>
-  <text x="200" y="70" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="20" fill="#6f6a63" letter-spacing="1">Foto próximamente</text>
-  <path d="M150 150l30-25h40l30 25 45 20-18 45-27-10v150H150V205l-27 10-18-45z" fill="none" stroke="#b5ada3" stroke-width="6" stroke-linejoin="round"/>
+  <rect width="400" height="500" fill="#ecebe8"/>
+  <path d="M150 165l30-25h40l30 25 45 20-18 45-27-10v150H150V220l-27 10-18-45z" fill="none" stroke="#bdb6ad" stroke-width="6" stroke-linejoin="round"/>
+  <text x="200" y="455" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="20" fill="#6f6a63" letter-spacing="1">Foto próximamente</text>
 </svg>

@@ -7,7 +7,7 @@
 
 .contacto__formulario {
     padding: var(--espacio-5);
-    background: var(--color-superficie);
+    background: var(--color-gris);
 }
 
 .contacto__ubicacion address {
@@ -19,7 +19,7 @@
     width: 100%;
     height: 22rem;
     border: 0;
-    background: var(--color-hormigon);
+    background: var(--color-gris);
 }
 
 @media (min-width: 64em) {

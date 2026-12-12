@@ -1,3 +1,5 @@
+import { CANTIDAD_CUOTAS } from './config.js'
+
 // funciones compartidas: formato, filtros, armado de HTML y persistencia del carrito.
 // los filtros y el formato son funciones puras (no usan el DOM) y se prueban con node:test.
 
@@ -78,34 +80,73 @@ function calcularSubtotal(carrito, productos, medioPago = 'efectivo') {
 
 // armado de HTML ------------------------------------------------------------------
 
-// tarjeta de un producto para las grillas (catálogo, ofertas y sugeridos).
+// unidades disponibles sumando todas las variantes. null si no se conoce.
+function stockTotal(producto) {
+    if (producto.variantes.some((variante) => variante.stock === null)) return null
+    return producto.variantes.reduce((total, variante) => total + variante.stock, 0)
+}
+
+// porcentaje de ahorro del contado frente al precio de lista, redondeado.
+function porcentajeAhorro(producto) {
+    if (!producto.precioLista || producto.precioLista <= producto.precio) return 0
+    return Math.round((1 - producto.precio / producto.precioLista) * 100)
+}
+
+// texto de la fila de cuotas: "3 cuotas de $ 9.167" o el total si no se conoce la cantidad.
+function textoCuotas(producto) {
+    if (!producto.precioCuota) return ''
+    if (CANTIDAD_CUOTAS > 1) return `${CANTIDAD_CUOTAS} × ${formatearPrecio(producto.precioCuota / CANTIDAD_CUOTAS)}`
+    return formatearPrecio(producto.precioCuota)
+}
+
+// cajas de precio: lista, contado (resaltado) y cuotas. se usan en tarjetas y en la ficha.
+function crearPrecios(producto, grande = false) {
+    const ahorro = porcentajeAhorro(producto)
+    const lista = producto.precioLista
+        ? `<div class="precios__fila"><dt>Lista</dt><dd>${formatearPrecio(producto.precioLista)}</dd></div>`
+        : ''
+    const cuotas = textoCuotas(producto)
+        ? `<div class="precios__fila"><dt>Cuotas</dt><dd>${textoCuotas(producto)}</dd></div>`
+        : ''
+
+    return `
+        <dl class="precios${grande ? ' precios--grande' : ''}">
+            ${lista}
+            <div class="precios__fila precios__fila--contado"><dt>Efectivo${ahorro ? ` −${ahorro}&nbsp;%` : ''}</dt><dd>${formatearPrecio(producto.precio)}</dd></div>
+            ${cuotas}
+        </dl>
+    `
+}
+
+// tarjeta de un producto para las grillas y carruseles.
 function crearTarjetaProducto(producto, indice = 0) {
     const id = escaparHTML(producto.id)
     const nombre = escaparHTML(producto.nombre)
     const enlace = `producto.html?id=${encodeURIComponent(producto.id)}`
     const variasOpciones = producto.variantes.length !== 1
-    const precioLista = producto.precioLista
-        ? `<p class="tarjeta-producto__dato">Con tarjeta: ${formatearPrecio(producto.precioLista)}</p>`
-        : ''
+    const ahorro = porcentajeAhorro(producto)
+    const unidades = stockTotal(producto)
+
+    const insignias = [
+        ahorro ? `<li class="insignia insignia--ahorro">−${ahorro}&nbsp;% efectivo</li>` : '',
+        unidades === 1 ? '<li class="insignia insignia--ultima">Última unidad</li>' : ''
+    ].join('')
 
     return `
         <li style="--i: ${indice}">
             <article class="tarjeta-producto">
                 <div class="tarjeta-producto__media">
                     <img class="tarjeta-producto__imagen" src="${escaparHTML(producto.imagen)}" alt="" width="400" height="500" loading="lazy">
-                    <p class="etiqueta-precio">
-                        <span class="etiqueta-precio__monto">${formatearPrecio(producto.precio)}</span>
-                        <span class="etiqueta-precio__nota">contado</span>
-                    </p>
+                    <ul class="insignias">${insignias}</ul>
                 </div>
                 <h3 class="tarjeta-producto__nombre">
                     <a class="tarjeta-producto__enlace" href="${enlace}" data-id="${id}">${nombre}</a>
                 </h3>
-                ${precioLista}
-                <p class="tarjeta-producto__dato">Talles: ${producto.talles.map(escaparHTML).join(', ')}</p>
-                <button class="boton boton--secundario tarjeta-producto__boton" type="button" data-id="${id}">
-                    ${variasOpciones ? 'Elegir talle y color' : 'Agregar al carrito'}
-                    <span class="visualmente-oculto">: ${nombre}</span>
+                ${crearPrecios(producto)}
+                <p class="tarjeta-producto__talles">Talles: ${producto.talles.map(escaparHTML).join(' · ')}</p>
+                <button class="boton boton--primario tarjeta-producto__boton" type="button" data-id="${id}">
+                    ${variasOpciones ? 'Ver más' : 'Agregar'}<span class="visualmente-oculto">: ${nombre}</span>
+                    <span class="boton__flecha" aria-hidden="true">→</span>
                 </button>
             </article>
         </li>
@@ -125,58 +166,60 @@ function renderizarCatalogo(contenedor, productos, mensajeVacio = 'No hay prenda
     contenedor.innerHTML = productos.map((producto, indice) => crearTarjetaProducto(producto, indice)).join('')
 }
 
-// ficha del producto. los talles se completan según el color elegido (ver carrito.js).
+// grupo de opciones tipo chip (radios) para color o talle.
+function crearOpciones(nombre, valores) {
+    return valores.map((valor, indice) => {
+        const id = `${nombre}-${indice}`
+        return `
+            <li class="opcion">
+                <input class="opcion__control" type="radio" id="${id}" name="${nombre}" value="${escaparHTML(valor)}" required>
+                <label class="opcion__etiqueta" for="${id}">${escaparHTML(valor)}</label>
+            </li>
+        `
+    }).join('')
+}
+
+// ficha del producto. los talles se habilitan según el color elegido (ver carrito.js).
 function renderizarDetalleProducto(contenedor, producto) {
     if (!contenedor || !producto) {
         return
     }
 
     const nombre = escaparHTML(producto.nombre)
-    const opcionesColores = producto.colores
-        .map((color) => `<option value="${escaparHTML(color)}">${escaparHTML(color)}</option>`)
-        .join('')
-    const precioLista = producto.precioLista
-        ? `<p class="ficha__lista">${formatearPrecio(producto.precioLista)} con tarjeta u otros medios de pago</p>`
-        : ''
     const descripcion = producto.descripcion
         ? `<p>${escaparHTML(producto.descripcion)}</p>`
         : ''
+    const unidades = stockTotal(producto)
 
     contenedor.innerHTML = `
         <div class="ficha__media">
             <img class="ficha__imagen" src="${escaparHTML(producto.imagen)}" alt="Foto de ${nombre}" width="800" height="1000">
+            <ul class="insignias">
+                ${porcentajeAhorro(producto) ? `<li class="insignia insignia--ahorro">−${porcentajeAhorro(producto)}&nbsp;% efectivo</li>` : ''}
+                ${unidades === 1 ? '<li class="insignia insignia--ultima">Última unidad</li>' : ''}
+            </ul>
         </div>
 
         <div class="ficha__datos">
-            <p class="ficha__categoria">${escaparHTML(producto.categoria.charAt(0).toUpperCase() + producto.categoria.slice(1))}</p>
+            <p class="ficha__categoria">${escaparHTML(producto.categoria)}</p>
             <h1 class="ficha__titulo">${nombre}</h1>
 
-            <div class="ficha__precios">
-                <p class="etiqueta-precio etiqueta-precio--grande">
-                    <span class="etiqueta-precio__monto">${formatearPrecio(producto.precio)}</span>
-                    <span class="etiqueta-precio__nota">en efectivo o transferencia</span>
-                </p>
-                ${precioLista}
-            </div>
+            ${crearPrecios(producto, true)}
 
             ${descripcion}
 
             <form class="ficha__formulario" novalidate>
                 <input type="hidden" name="id" value="${escaparHTML(producto.id)}">
 
-                <div class="campo">
-                    <label class="campo__etiqueta" for="select-color">Color</label>
-                    <select class="campo__control" id="select-color" name="color" required>
-                        ${opcionesColores}
-                    </select>
-                </div>
+                <fieldset class="campo">
+                    <legend class="campo__etiqueta">Color</legend>
+                    <ul class="opciones" id="opciones-color">${crearOpciones('color', producto.colores)}</ul>
+                </fieldset>
 
-                <div class="campo">
-                    <label class="campo__etiqueta" for="select-talle">Talle</label>
-                    <select class="campo__control" id="select-talle" name="talle" required aria-describedby="error-compra">
-                        <option value="">Elegí un talle</option>
-                    </select>
-                </div>
+                <fieldset class="campo">
+                    <legend class="campo__etiqueta">Talle</legend>
+                    <ul class="opciones" id="opciones-talle">${crearOpciones('talle', producto.talles)}</ul>
+                </fieldset>
 
                 <div class="campo">
                     <label class="campo__etiqueta" for="input-cantidad">Cantidad</label>
@@ -186,7 +229,9 @@ function renderizarDetalleProducto(contenedor, producto) {
                 <p class="ficha__stock" id="stock-detalle" aria-live="polite"></p>
                 <p class="campo__error" id="error-compra" role="alert"></p>
 
-                <button class="boton boton--primario boton--ancho" type="submit" id="boton-agregar-detalle">Agregar al carrito</button>
+                <button class="boton boton--primario boton--grande boton--ancho" type="submit" id="boton-agregar-detalle">
+                    Agregar al carrito <span class="boton__flecha" aria-hidden="true">→</span>
+                </button>
             </form>
         </div>
     `
@@ -289,6 +334,10 @@ export {
     escaparHTML,
     formatearPrecio,
     stockDisponible,
+    stockTotal,
+    porcentajeAhorro,
+    textoCuotas,
+    crearPrecios,
     filtrarPorTalle,
     filtrarPorCategoria,
     filtrarPorPrecio,
