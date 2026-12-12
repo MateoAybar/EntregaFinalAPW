@@ -1186,6 +1186,10 @@ address {
     transition-delay: calc(var(--retraso, 0) * 90ms);
 }
 
+[data-retraso="1"] { --retraso: 1; }
+[data-retraso="2"] { --retraso: 2; }
+[data-retraso="3"] { --retraso: 3; }
+
 .js [data-revelar].es-visible {
     opacity: 1;
     transform: none;
