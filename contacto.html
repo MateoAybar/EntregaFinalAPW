@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consultas a CBA.URBAN: talles, pedidos, cambios y ventas mayoristas.">
+    <title>Contacto | CBA.URBAN</title>
+    <link rel="icon" href="./recursos/imagenes/logo-urban-horizontal.png" type="image/png">
+    <link rel="preload" href="./recursos/fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./recursos/estilos/base.css">
+    <link rel="stylesheet" href="./recursos/estilos/contacto.css">
+    <script type="module" src="./recursos/js/encabezado.js"></script>
+    <script type="module" src="./recursos/js/revelar.js"></script>
+    <script type="module" src="./recursos/js/contacto.js"></script>
+</head>
+
+<body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+    <aside class="cinta" aria-label="Beneficios">
+        <div class="cinta__pista">
+            <p class="cinta__texto"><span>Promos de Navidad hasta el 31/12</span><span>Envíos a todo el país</span><span>24&nbsp;% menos pagando en efectivo o transferencia</span><span>2 carteras: 10&nbsp;% off en la más barata</span><span>Pedidos por WhatsApp</span><span>Local en Córdoba Capital</span></p>
+            <p class="cinta__texto" aria-hidden="true"><span>Promos de Navidad hasta el 31/12</span><span>Envíos a todo el país</span><span>24&nbsp;% menos pagando en efectivo o transferencia</span><span>2 carteras: 10&nbsp;% off en la más barata</span><span>Pedidos por WhatsApp</span><span>Local en Córdoba Capital</span></p>
+        </div>
+    </aside>
+
+    <header class="encabezado">
+        <div class="encabezado__barra">
+            <div class="encabezado__izquierda">
+                <button class="encabezado__icono encabezado__menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
+                    <img src="./recursos/imagenes/menu-hamburguesa.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Abrir menú</span>
+                </button>
+                <button class="encabezado__icono" id="boton-buscar" type="button" aria-expanded="true" aria-controls="panel-busqueda">
+                    <img src="./recursos/imagenes/buscar.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Buscar prendas</span>
+                </button>
+            </div>
+
+            <a class="encabezado__logo" href="./index.html">
+                <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria, ir al inicio" width="71" height="48">
+            </a>
+
+            <ul class="encabezado__acciones">
+                <li>
+                    <a class="encabezado__icono" href="./perfil.html">
+                        <img src="./recursos/imagenes/usuario.svg" alt="" width="22" height="22">
+                        <span class="visualmente-oculto">Mi cuenta</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="encabezado__icono" href="./carrito.html">
+                        <img src="./recursos/imagenes/carrito-de-compras.svg" alt="" width="22" height="22">
+                        <span class="visualmente-oculto">Carrito, cantidad de productos:</span>
+                        <span class="encabezado__contador" id="productos-seleccionados">0</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <nav class="encabezado__nav" id="menu-principal" aria-label="Navegación principal">
+            <ul class="encabezado__lista">
+                <li><a class="encabezado__enlace" href="./index.html">Inicio</a></li>
+                <li><a class="encabezado__enlace" href="./catalogo.html">Catálogo</a></li>
+                <li><a class="encabezado__enlace encabezado__enlace--destacado" href="./ofertas.html">Ofertas</a></li>
+                <li><a class="encabezado__enlace" href="./contacto.html" aria-current="page">Contacto</a></li>
+            </ul>
+        </nav>
+
+        <form class="buscador" id="panel-busqueda" action="./catalogo.html" method="get" role="search">
+            <div class="buscador__fila">
+                <label class="visualmente-oculto" for="buscar-nav">Buscar prendas</label>
+                <input class="buscador__campo" type="search" id="buscar-nav" name="q" placeholder="¿Qué estás buscando?" autocomplete="off">
+                <button class="buscador__boton" type="submit">Buscar</button>
+            </div>
+        </form>
+    </header>
+
+    <main id="contenido" class="contenido">
+        <header class="cabecera-pagina">
+            <h1 class="cabecera-pagina__titulo">Contacto</h1>
+            <p class="cabecera-pagina__bajada">Consultas por talles, pedidos, cambios o compras mayoristas. Te respondemos por correo.</p>
+        </header>
+
+        <div class="contacto">
+            <section class="contacto__formulario" aria-labelledby="titulo-formulario">
+                <h2 class="titulo-seccion" id="titulo-formulario">Escribinos</h2>
+
+                <form class="formulario" id="form-contacto" action="./confirmacion-contacto.html" method="get" novalidate>
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="id-nombre">Nombre y apellido</label>
+                        <input class="campo__control" type="text" name="nombre" id="id-nombre" autocomplete="name" minlength="3" required aria-describedby="error-contacto-nombre">
+                        <p class="campo__error" id="error-contacto-nombre" aria-live="polite"></p>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="id-email">Correo electrónico</label>
+                        <input class="campo__control" type="email" name="email" id="id-email" autocomplete="email" required aria-describedby="error-contacto-email">
+                        <p class="campo__error" id="error-contacto-email" aria-live="polite"></p>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="id-tipo-consulta">Tipo de consulta</label>
+                        <select class="campo__control" name="tipo-consulta" id="id-tipo-consulta">
+                            <option value="general">Consulta general</option>
+                            <option value="pedido">Estado de mi pedido</option>
+                            <option value="cambio">Cambios y devoluciones</option>
+                            <option value="mayorista">Venta mayorista</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="id-comentario">Mensaje</label>
+                        <textarea class="campo__control" name="comentario" id="id-comentario" rows="5" minlength="10" maxlength="500" required aria-describedby="ayuda-comentario error-contacto-comentario"></textarea>
+                        <p class="campo__ayuda" id="ayuda-comentario">Entre 10 y 500 caracteres.</p>
+                        <p class="campo__error" id="error-contacto-comentario" aria-live="polite"></p>
+                    </div>
+
+                    <p class="formulario__acciones">
+                        <button class="boton boton--secundario" type="reset">Borrar</button>
+                        <button class="boton boton--primario" type="submit">Enviar consulta</button>
+                    </p>
+                </form>
+            </section>
+
+            <section class="contacto__ubicacion" aria-labelledby="titulo-ubicacion">
+                <h2 class="titulo-seccion" id="titulo-ubicacion">Dónde estamos</h2>
+                <address>Caseros 100, Barrio Centro, Córdoba Capital</address>
+                <iframe class="mapa" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3404.8698411162436!2d-64.18888832428232!3d-31.417711996315624!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9432a28382167cfb%3A0x1ef3ae3cd0407f65!2sCaseros%20100%2C%20X5000AHD%20C%C3%B3rdoba!5e0!3m2!1ses-419!2sar!4v1788179977394!5m2!1ses-419!2sar" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Mapa del local en Caseros 100, Córdoba"></iframe>
+            </section>
+        </div>
+    </main>
+
+    <footer class="pie">
+        <div class="pie__columnas">
+            <section aria-labelledby="titulo-pie-marca">
+                <h2 class="pie__titulo" id="titulo-pie-marca">CBA.URBAN</h2>
+                <p>Ropa urbana en Córdoba, con envíos a todo el país. Armás el pedido en la web y lo confirmamos por WhatsApp.</p>
+            </section>
+
+            <nav aria-label="Secciones del sitio">
+                <h2 class="pie__titulo">Secciones</h2>
+                <ul class="pie__lista">
+                    <li><a href="./catalogo.html">Catálogo</a></li>
+                    <li><a href="./ofertas.html">Precios de contado</a></li>
+                    <li><a href="./carrito.html">Carrito</a></li>
+                    <li><a href="./perfil.html">Mi cuenta</a></li>
+                </ul>
+            </nav>
+
+            <section aria-labelledby="titulo-pie-local">
+                <h2 class="pie__titulo" id="titulo-pie-local">Local</h2>
+                <address>
+                    Caseros 100, Barrio Centro<br>
+                    Córdoba Capital
+                </address>
+                <p><a href="./contacto.html">Escribinos una consulta</a></p>
+            </section>
+        </div>
+
+        <p class="pie__marca" aria-hidden="true">CBA.URBAN</p>
+        <p class="pie__legal"><small>&copy; 2026 CBA.URBAN. Todos los derechos reservados.</small></p>
+
+        <a class="whatsapp" id="boton-whatsapp" href="./contacto.html" target="_blank" rel="noopener" hidden>
+            <img src="./recursos/imagenes/chat.svg" alt="" width="30" height="30">
+            <span class="visualmente-oculto">Escribinos por WhatsApp</span>
+        </a>
+    </footer>
+
+</body>
+
+</html>

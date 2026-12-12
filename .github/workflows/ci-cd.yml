@@ -1,0 +1,95 @@
+# CI/CD de CBA.URBAN
+#
+# CI (integración continua): en cada push y en cada pull request se corren los tests
+# unitarios y de integración con el runner nativo de Node (node:test) y se valida el HTML.
+#
+# CD (despliegue continuo): si todo pasa y el cambio llegó a la rama master,
+# el sitio se publica automáticamente en GitHub Pages. Si un test falla, no se publica.
+
+name: CI/CD
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+# si llegan dos pushes seguidos a la misma rama, se cancela la ejecución anterior.
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Tests con node:test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Correr los tests
+        run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=resultados-tests.xml
+
+      - name: Guardar el informe de tests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: resultados-tests
+          path: resultados-tests.xml
+
+  html:
+    name: Validar HTML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Validar las páginas con html-validate
+        run: npx --yes html-validate@9 "*.html"
+
+  publicar:
+    name: Publicar en GitHub Pages
+    needs: [pruebas, html]
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      # solo se publican las páginas y sus recursos: quedan afuera tests, docs y configuración.
+      - name: Armar la carpeta del sitio
+        run: |
+          mkdir _sitio
+          cp *.html _sitio/
+          cp -r recursos _sitio/
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir el sitio
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _sitio
+
+      - name: Desplegar
+        id: despliegue
+        uses: actions/deploy-pages@v4

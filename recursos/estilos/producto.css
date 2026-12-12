@@ -1,0 +1,81 @@
+/* Ficha de producto: foto, cajas de precio y formulario con talles y colores tipo chip. */
+
+.ficha {
+    display: grid;
+    gap: var(--espacio-6);
+}
+
+.ficha__aviso {
+    padding: var(--espacio-6);
+    background: var(--color-gris);
+    border-radius: var(--radio);
+}
+
+.ficha__media {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radio);
+    background: var(--color-gris);
+    animation: entrar 700ms var(--curva-salida) both;
+}
+
+.ficha__imagen {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+}
+
+.ficha__media .insignia {
+    font-size: 0.875rem;
+}
+
+.ficha__datos {
+    display: grid;
+    gap: var(--espacio-5);
+    align-content: start;
+    animation: entrar 700ms var(--curva-salida) 120ms both;
+}
+
+.ficha__categoria {
+    color: var(--color-texto-suave);
+    font-size: var(--texto-chico);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ficha__titulo {
+    margin-top: calc(var(--espacio-4) * -1);
+    font-family: var(--fuente-display);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 5vw + 1rem, 4.5rem);
+    line-height: 0.92;
+    text-transform: uppercase;
+}
+
+.ficha__stock {
+    min-height: 1.5em;
+    font-weight: 800;
+}
+
+.ficha__formulario {
+    display: grid;
+    gap: var(--espacio-5);
+}
+
+.ficha__cantidad {
+    max-width: 7rem;
+}
+
+@media (min-width: 48em) {
+    .ficha {
+        grid-template-columns: 1.1fr 1fr;
+        gap: var(--espacio-7);
+    }
+
+    .ficha__media {
+        position: sticky;
+        top: 9rem;
+        align-self: start;
+    }
+}

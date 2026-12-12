@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Carrito de compras de CBA.URBAN.">
+    <title>Carrito | CBA.URBAN</title>
+    <link rel="icon" href="./recursos/imagenes/logo-urban-horizontal.png" type="image/png">
+    <link rel="preload" href="./recursos/fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./recursos/estilos/base.css">
+    <link rel="stylesheet" href="./recursos/estilos/carrito.css">
+    <script type="module" src="./recursos/js/encabezado.js"></script>
+    <script type="module" src="./recursos/js/revelar.js"></script>
+    <script type="module" src="./recursos/js/carrito.js"></script>
+</head>
+
+<body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+    <aside class="cinta" aria-label="Beneficios">
+        <div class="cinta__pista">
+            <p class="cinta__texto"><span>Promos de Navidad hasta el 31/12</span><span>Envíos a todo el país</span><span>24&nbsp;% menos pagando en efectivo o transferencia</span><span>2 carteras: 10&nbsp;% off en la más barata</span><span>Pedidos por WhatsApp</span><span>Local en Córdoba Capital</span></p>
+            <p class="cinta__texto" aria-hidden="true"><span>Promos de Navidad hasta el 31/12</span><span>Envíos a todo el país</span><span>24&nbsp;% menos pagando en efectivo o transferencia</span><span>2 carteras: 10&nbsp;% off en la más barata</span><span>Pedidos por WhatsApp</span><span>Local en Córdoba Capital</span></p>
+        </div>
+    </aside>
+
+    <header class="encabezado">
+        <div class="encabezado__barra">
+            <div class="encabezado__izquierda">
+                <button class="encabezado__icono encabezado__menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
+                    <img src="./recursos/imagenes/menu-hamburguesa.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Abrir menú</span>
+                </button>
+                <button class="encabezado__icono" id="boton-buscar" type="button" aria-expanded="true" aria-controls="panel-busqueda">
+                    <img src="./recursos/imagenes/buscar.svg" alt="" width="22" height="22">
+                    <span class="visualmente-oculto">Buscar prendas</span>
+                </button>
+            </div>
+
+            <a class="encabezado__logo" href="./index.html">
+                <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria, ir al inicio" width="71" height="48">
+            </a>
+
+            <ul class="encabezado__acciones">
+                <li>
+                    <a class="encabezado__icono" href="./perfil.html">
+                        <img src="./recursos/imagenes/usuario.svg" alt="" width="22" height="22">
+                        <span class="visualmente-oculto">Mi cuenta</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="encabezado__icono" href="./carrito.html" aria-current="page">
+                        <img src="./recursos/imagenes/carrito-de-compras.svg" alt="" width="22" height="22">
+                        <span class="visualmente-oculto">Carrito, cantidad de productos:</span>
+                        <span class="encabezado__contador" id="productos-seleccionados">0</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <nav class="encabezado__nav" id="menu-principal" aria-label="Navegación principal">
+            <ul class="encabezado__lista">
+                <li><a class="encabezado__enlace" href="./index.html">Inicio</a></li>
+                <li><a class="encabezado__enlace" href="./catalogo.html">Catálogo</a></li>
+                <li><a class="encabezado__enlace encabezado__enlace--destacado" href="./ofertas.html">Ofertas</a></li>
+                <li><a class="encabezado__enlace" href="./contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+
+        <form class="buscador" id="panel-busqueda" action="./catalogo.html" method="get" role="search">
+            <div class="buscador__fila">
+                <label class="visualmente-oculto" for="buscar-nav">Buscar prendas</label>
+                <input class="buscador__campo" type="search" id="buscar-nav" name="q" placeholder="¿Qué estás buscando?" autocomplete="off">
+                <button class="buscador__boton" type="submit">Buscar</button>
+            </div>
+        </form>
+    </header>
+
+    <main id="contenido" class="contenido">
+        <header class="cabecera-pagina">
+            <h1 class="cabecera-pagina__titulo" id="titulo-carrito">Mi carrito</h1>
+        </header>
+
+        <div class="compra">
+            <section class="compra__productos" aria-labelledby="titulo-seleccion">
+                <h2 class="titulo-seccion" id="titulo-seleccion">Productos seleccionados</h2>
+                <ul class="lista-carrito" id="contenedor-carrito">
+                    <li class="lista-carrito__aviso">Cargando carrito…</li>
+                </ul>
+            </section>
+
+            <section class="resumen" aria-labelledby="titulo-resumen">
+                <h2 class="titulo-seccion" id="titulo-resumen">Resumen del pedido</h2>
+
+                <form class="envio" id="form-envio" action="./carrito.html" method="get" novalidate>
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="cp-calc">Código postal de entrega</label>
+                        <div class="campo__grupo">
+                            <input class="campo__control" type="text" id="cp-calc" name="cp" inputmode="numeric" value="5000" pattern="[0-9]{4,8}" required aria-describedby="costo-envio-texto">
+                            <button class="boton boton--secundario" type="submit" id="boton-calcular-envio">Calcular</button>
+                        </div>
+                        <p class="campo__ayuda" id="costo-envio-texto" aria-live="polite">Costo de envío estimado: $ 0</p>
+                    </div>
+                </form>
+
+                <table class="resumen__tabla">
+                    <caption class="visualmente-oculto">Importes del pedido</caption>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Subtotal</th>
+                            <td id="resumen-subtotal">$ 0</td>
+                        </tr>
+                        <tr class="resumen__descuento" id="fila-descuento" hidden>
+                            <th scope="row">Promo carteras</th>
+                            <td id="resumen-descuento">$ 0</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Envío</th>
+                            <td id="resumen-envio">$ 0</td>
+                        </tr>
+                        <tr class="resumen__total">
+                            <th scope="row">Total de contado</th>
+                            <td id="resumen-total">$ 0</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <form class="formulario" id="form-checkout" action="./confirmacion.html" method="get" novalidate>
+                    <fieldset class="formulario__grupo">
+                        <legend class="formulario__leyenda">Datos para el envío</legend>
+
+                        <div class="campo">
+                            <label class="campo__etiqueta" for="nom-comprador">Nombre y apellido</label>
+                            <input class="campo__control" type="text" id="nom-comprador" name="nombre" autocomplete="name" minlength="3" required aria-describedby="error-nombre">
+                            <p class="campo__error" id="error-nombre" aria-live="polite"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label class="campo__etiqueta" for="tel-comprador">Teléfono</label>
+                            <input class="campo__control" type="tel" id="tel-comprador" name="telefono" autocomplete="tel" inputmode="tel" pattern="[0-9 +()-]{8,20}" required aria-describedby="error-telefono">
+                            <p class="campo__error" id="error-telefono" aria-live="polite"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label class="campo__etiqueta" for="dir-comprador">Dirección de entrega</label>
+                            <input class="campo__control" type="text" id="dir-comprador" name="direccion" autocomplete="address-line1" minlength="5" required aria-describedby="error-direccion">
+                            <p class="campo__error" id="error-direccion" aria-live="polite"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label class="campo__etiqueta" for="medio-pago">Medio de pago</label>
+                            <select class="campo__control" id="medio-pago" name="pago">
+                                <option value="efectivo">Efectivo (precio de contado)</option>
+                                <option value="transferencia">Transferencia (precio de contado)</option>
+                                <option value="tarjeta">Tarjeta (precio de lista)</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <button class="boton boton--primario boton--ancho" type="submit">Confirmar pedido</button>
+                </form>
+            </section>
+        </div>
+
+        <section class="sugeridos" aria-labelledby="titulo-sugeridos">
+            <h2 class="titulo-seccion" id="titulo-sugeridos">También te puede gustar</h2>
+            <ul class="grilla-productos grilla-productos--compacta" id="contenedor-sugeridos"></ul>
+        </section>
+
+        <dialog class="dialogo" id="dialogo" aria-labelledby="dialogo-titulo">
+            <h2 class="dialogo__titulo" id="dialogo-titulo">Producto agregado</h2>
+            <p class="dialogo__texto" id="dialogo-texto">La prenda se agregó al carrito.</p>
+            <form class="dialogo__acciones" method="dialog">
+                <button class="boton boton--secundario" type="submit" value="seguir">Seguir comprando</button>
+                <a class="boton boton--primario" href="./carrito.html">Ir al carrito</a>
+            </form>
+        </dialog>
+    </main>
+
+    <footer class="pie">
+        <div class="pie__columnas">
+            <section aria-labelledby="titulo-pie-marca">
+                <h2 class="pie__titulo" id="titulo-pie-marca">CBA.URBAN</h2>
+                <p>Ropa urbana en Córdoba, con envíos a todo el país. Armás el pedido en la web y lo confirmamos por WhatsApp.</p>
+            </section>
+
+            <nav aria-label="Secciones del sitio">
+                <h2 class="pie__titulo">Secciones</h2>
+                <ul class="pie__lista">
+                    <li><a href="./catalogo.html">Catálogo</a></li>
+                    <li><a href="./ofertas.html">Precios de contado</a></li>
+                    <li><a href="./carrito.html">Carrito</a></li>
+                    <li><a href="./perfil.html">Mi cuenta</a></li>
+                </ul>
+            </nav>
+
+            <section aria-labelledby="titulo-pie-local">
+                <h2 class="pie__titulo" id="titulo-pie-local">Local</h2>
+                <address>
+                    Caseros 100, Barrio Centro<br>
+                    Córdoba Capital
+                </address>
+                <p><a href="./contacto.html">Escribinos una consulta</a></p>
+            </section>
+        </div>
+
+        <p class="pie__marca" aria-hidden="true">CBA.URBAN</p>
+        <p class="pie__legal"><small>&copy; 2026 CBA.URBAN. Todos los derechos reservados.</small></p>
+
+        <a class="whatsapp" id="boton-whatsapp" href="./contacto.html" target="_blank" rel="noopener" hidden>
+            <img src="./recursos/imagenes/chat.svg" alt="" width="30" height="30">
+            <span class="visualmente-oculto">Escribinos por WhatsApp</span>
+        </a>
+    </footer>
+
+</body>
+
+</html>

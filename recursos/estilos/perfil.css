@@ -1,0 +1,18 @@
+/* Mi cuenta: datos de envío e historial de pedidos guardados en el navegador. */
+
+.cuenta {
+    display: grid;
+    gap: var(--espacio-7);
+}
+
+.cuenta__datos {
+    padding: var(--espacio-5);
+    background: var(--color-gris);
+}
+
+@media (min-width: 64em) {
+    .cuenta {
+        grid-template-columns: 1fr 1.4fr;
+        align-items: start;
+    }
+}
