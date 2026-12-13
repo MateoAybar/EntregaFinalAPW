@@ -39,6 +39,25 @@ docs/                         informes de las etapas anteriores
 
 Los productos se leen con `fetch` desde la API REST de Supabase (`productos.js`). Si la API no responde, el `catch` carga `recursos/datos/productos.json`, que tiene el mismo formato. Las reglas de acceso de la base solo dejan leer productos activos; los costos, el stock interno y las deudas son privados.
 
+## Panel de gestión (`admin.html`)
+
+Panel interno para el dueño y los vendedores. No está enlazado desde la tienda y pide iniciar sesión con una cuenta de Supabase.
+
+| Sección | Qué hace | Quién la ve |
+| --- | --- | --- |
+| Resumen | Ventas del mes, ganancia, envíos pendientes, stock y prendas para reponer | Todos |
+| Productos | Alta, edición, fotos, precios, costos, talles y colores; mostrar u ocultar en la tienda | Todos (editar: administrador) |
+| Stock | Stock por variante, ajustes manuales e historial de movimientos | Todos (ajustar: administrador) |
+| Ventas | Registrar ventas de WhatsApp, Instagram o el local; el stock se descuenta solo y vuelve si se cancela | Todos |
+| Envíos | Pedidos para despachar o retirar, código de seguimiento y tarifas | Todos (tarifas: administrador) |
+| Compras | Mercadería de proveedores: suma stock y actualiza costos | Administrador |
+| Finanzas | Resultado del mes, gastos y planilla de deudas | Administrador |
+| Promociones | Alta y vigencia de promos | Administrador |
+| Usuarios | Crear cuentas y asignar roles | Administrador |
+| Auditoría | Quién cambió qué y cuándo | Administrador |
+
+Roles: `admin`, `vendedor` y `pendiente` (toda cuenta nueva, sin acceso). Los permisos los controla la base con reglas RLS y funciones (`registrar_venta`, `cambiar_estado_venta`, `registrar_compra`, `listar_usuarios`, `cambiar_rol`), no el navegador. La lógica de cálculo del panel está en `recursos/js/admin/calculos.js` y tiene sus tests en `tests/admin.test.js`.
+
 ## Cómo correrlo
 
 ```bash
@@ -53,6 +72,6 @@ npm run validar:html
 
 El workflow `.github/workflows/ci-cd.yml` se ejecuta en cada push y pull request:
 
-1. **Tests** con `node --test`: unitarios (promos, filtros, carrito, validaciones, adaptador de la API) y de integración (carga de productos con `fetch` simulado y respaldo con el JSON).
+1. **Tests** con `node --test`: unitarios (promos, filtros, carrito, validaciones, adaptador de la API, cálculos del panel) y de integración (carga de productos con `fetch` simulado y respaldo con el JSON).
 2. **Validación del HTML** con `html-validate`.
 3. **Publicación en GitHub Pages**, solo si los dos pasos anteriores pasan y el cambio está en `master`.
