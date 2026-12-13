@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Panel interno de gestión de CBA.URBAN: productos, stock, ventas, envíos, compras, finanzas, promociones, usuarios y auditoría.">
+    <title>Panel de gestión | CBA.URBAN</title>
+    <link rel="icon" href="./recursos/imagenes/logo-urban-horizontal.png" type="image/png">
+    <link rel="preload" href="./recursos/fuentes/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="./recursos/estilos/admin.css">
+    <script type="module" src="./recursos/js/admin/panel.js"></script>
+</head>
+
+<body class="panel">
+    <a class="salto-contenido" href="#contenido-panel">Saltar al contenido</a>
+
+    <header class="barra-panel" id="barra-panel" hidden>
+        <button class="barra-panel__menu" type="button" id="boton-menu" aria-expanded="false" aria-controls="menu-panel">
+            <span class="visualmente-oculto">Abrir el menú de secciones</span>
+            <span aria-hidden="true">☰</span>
+        </button>
+        <a class="barra-panel__marca" href="#/resumen">
+            <img src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN" width="53" height="36">
+            <span>Panel de gestión</span>
+        </a>
+        <div class="barra-panel__usuario">
+            <p id="usuario-actual" class="barra-panel__email"></p>
+            <a class="boton boton--fantasma" href="./index.html" target="_blank" rel="noopener">Ver la tienda</a>
+            <button class="boton boton--secundario" type="button" id="boton-salir">Salir</button>
+        </div>
+    </header>
+
+    <div class="marco-panel">
+        <nav class="menu-panel" id="menu-panel" aria-label="Secciones del panel" hidden>
+            <ul class="menu-panel__lista" id="lista-secciones"></ul>
+        </nav>
+
+        <main class="contenido-panel" id="contenido-panel" tabindex="-1">
+            <section class="ingreso" id="ingreso" aria-labelledby="titulo-ingreso" hidden>
+                <img class="ingreso__logo" src="./recursos/imagenes/logo-urban-horizontal.png" alt="URBAN Indumentaria" width="142" height="96">
+                <h1 class="ingreso__titulo" id="titulo-ingreso">Panel de gestión</h1>
+                <p class="ingreso__texto">Ingresá con tu cuenta para gestionar la tienda.</p>
+                <form class="form-panel" id="form-ingreso" novalidate>
+                    <div class="campo-panel campo-panel--completo">
+                        <label for="ingreso-email">Correo</label>
+                        <input id="ingreso-email" name="email" type="email" autocomplete="username" required aria-describedby="ingreso-email-error">
+                        <p class="campo-panel__error" id="ingreso-email-error"></p>
+                    </div>
+                    <div class="campo-panel campo-panel--completo">
+                        <label for="ingreso-clave">Contraseña</label>
+                        <input id="ingreso-clave" name="clave" type="password" autocomplete="current-password" required minlength="6" aria-describedby="ingreso-clave-error">
+                        <p class="campo-panel__error" id="ingreso-clave-error"></p>
+                    </div>
+                    <p class="form-panel__estado" id="estado-ingreso" role="status"></p>
+                    <button class="boton boton--primario boton--ancho" type="submit" id="boton-ingresar">Ingresar</button>
+                </form>
+                <p class="ingreso__nota"><a href="./index.html">Volver a la tienda</a></p>
+            </section>
+
+            <div class="vista-panel" id="vista" hidden></div>
+        </main>
+    </div>
+
+    <div class="avisos-panel" id="avisos"></div>
+</body>
+
+</html>
