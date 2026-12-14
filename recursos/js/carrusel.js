@@ -1,5 +1,13 @@
-// carrusel horizontal: las flechas desplazan la lista y se deshabilitan en los extremos.
-// en el celular se desliza con el dedo (scroll-snap en CSS).
+// ----------------------------------------------------------------------
+// carrusel.js
+//
+// Qué hace: hace andar los carruseles de productos del inicio.
+// Dónde se usa: index.html (lo llama inicio.js).
+//
+// Cómo funciona:
+//   1. Las flechas mueven la fila de productos y se apagan cuando llegás a una punta.
+//   2. En el celular se pasa con el dedo (eso lo resuelve el CSS).
+// ----------------------------------------------------------------------
 
 function activarCarrusel(seccion) {
     const lista = seccion.querySelector('.carrusel')

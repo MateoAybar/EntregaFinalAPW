@@ -1,4 +1,4 @@
-// pruebas unitarias de las validaciones de formularios.
+// Tests de validaciones.js: cada validación de los formularios.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import {

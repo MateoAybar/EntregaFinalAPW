@@ -1,4 +1,4 @@
-/* Ficha de producto: foto, cajas de precio y formulario con talles y colores tipo chip. */
+/* producto.css - ficha de producto: la foto, los precios y los botones para elegir talle y color. */
 
 .ficha {
     display: grid;

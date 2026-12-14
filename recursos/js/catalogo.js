@@ -1,4 +1,15 @@
-// página del catálogo: carga los productos, arma los filtros y responde a los eventos.
+// ----------------------------------------------------------------------
+// catalogo.js
+//
+// Qué hace: arma el catálogo con sus filtros y lo actualiza cada vez que cambiás uno.
+// Dónde se usa: catalogo.html.
+//
+// Cómo funciona:
+//   1. Trae los productos (de la base o del JSON de respaldo).
+//   2. Completa las opciones de categoría y talle con lo que hay en stock.
+//   3. Lee los filtros que vienen en la dirección (por ejemplo, ?cat=jeans desde el inicio).
+//   4. Cada vez que cambiás un filtro, vuelve a dibujar la grilla sin recargar la página y guarda los filtros en la dirección.
+// ----------------------------------------------------------------------
 import { cargarProductos, ordenarTalles } from './productos.js'
 import {
     renderizarCatalogo,
@@ -37,7 +48,7 @@ try {
     if (resumen) resumen.textContent = 'No se pudieron cargar las prendas.'
 }
 
-// en escritorio el panel de filtros queda siempre abierto.
+// En la computadora el panel de filtros queda siempre abierto.
 const pantallaAncha = window.matchMedia('(min-width: 64em)')
 function ajustarPanel() {
     if (panelFiltros && pantallaAncha.matches) panelFiltros.open = true
@@ -45,7 +56,7 @@ function ajustarPanel() {
 pantallaAncha.addEventListener('change', ajustarPanel)
 ajustarPanel()
 
-// arma las opciones de un select a partir de los datos cargados.
+// Llena un select con las opciones que salen de los productos cargados.
 function completarOpciones(select, valores) {
     if (!select) return
 
@@ -64,7 +75,7 @@ function mostrarPrecioMaximo() {
     if (rangoPrecio && valorPrecio) valorPrecio.textContent = formatearPrecio(rangoPrecio.value)
 }
 
-// guarda los filtros en la dirección (?cat=...&talle=...) para poder compartir o volver atrás.
+// Guarda los filtros en la dirección (?cat=...&talle=...) para poder compartir la búsqueda o volver atrás.
 function guardarFiltrosEnUrl() {
     const parametros = new URLSearchParams()
     if (buscar?.value.trim()) parametros.set('q', buscar.value.trim())
@@ -116,7 +127,7 @@ if (productosCargados) {
     completarOpciones(selectCategoria, categorias)
     completarOpciones(selectTalle, ordenarTalles(talles))
 
-    // el rango de precio va de 0 al precio más alto del catálogo.
+    // La barra de precio va de 0 hasta el precio más alto del catálogo.
     if (rangoPrecio) {
         const precioMaximo = Math.ceil(Math.max(...productosUrban.map((producto) => producto.precio)) / 1000) * 1000
         rangoPrecio.max = precioMaximo
@@ -124,7 +135,7 @@ if (productosCargados) {
         mostrarPrecioMaximo()
     }
 
-    // filtros que llegan en la dirección, por ejemplo desde las categorías del inicio.
+    // Si la dirección ya trae filtros (por ejemplo, desde las categorías del inicio), los aplicamos.
     const parametros = new URLSearchParams(window.location.search)
     if (buscar) buscar.value = parametros.get('q') || ''
     if (selectCategoria && categorias.includes(parametros.get('cat'))) selectCategoria.value = parametros.get('cat')
@@ -133,13 +144,13 @@ if (productosCargados) {
     actualizarCatalogo({ animar: true })
 }
 
-// eventos de filtrado: cualquier cambio en el formulario vuelve a dibujar la grilla.
+// Cualquier cambio en el formulario de filtros vuelve a dibujar la grilla.
 formFiltros?.addEventListener('input', (evento) => {
     if (evento.target === rangoPrecio) mostrarPrecioMaximo()
     actualizarCatalogo()
 })
 
-// en el celular, "Ver resultados" cierra el panel y lleva a la grilla.
+// En el celular, "Ver resultados" cierra el panel y te lleva a la grilla.
 formFiltros?.addEventListener('submit', (evento) => {
     evento.preventDefault()
     if (!pantallaAncha.matches) panelFiltros.open = false
@@ -148,7 +159,7 @@ formFiltros?.addEventListener('submit', (evento) => {
 
 buscar?.addEventListener('input', () => actualizarCatalogo())
 
-// el buscador del encabezado ya está en esta página: filtra sin recargar.
+// Como en esta página el buscador ya está a la vista, filtra mientras escribís, sin recargar.
 buscar?.form?.addEventListener('submit', (evento) => {
     evento.preventDefault()
     actualizarCatalogo()

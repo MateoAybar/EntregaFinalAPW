@@ -1,5 +1,14 @@
-// nieve decorativa en un canvas. se detiene cuando el banner no está en pantalla
-// o la pestaña está oculta, y no se activa con movimiento reducido.
+// ----------------------------------------------------------------------
+// nieve.js
+//
+// Qué hace: dibuja la nieve que cae sobre el banner de Navidad.
+// Dónde se usa: index.html (lo llama inicio.js).
+//
+// Cómo funciona:
+//   1. Dibuja los copos en un canvas.
+//   2. Se frena cuando el banner no está en pantalla o la pestaña está oculta, para no gastar batería.
+//   3. No se activa si la persona pidió menos movimiento en su sistema.
+// ----------------------------------------------------------------------
 
 function activarNieve(canvas) {
     if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -30,7 +39,7 @@ function activarNieve(canvas) {
         canvas.height = alto * escala
         contexto.setTransform(escala, 0, 0, escala, 0, 0)
 
-        // la cantidad de copos depende del tamaño del banner.
+        // La cantidad de copos depende del tamaño del banner.
         const cantidad = Math.round((ancho * alto) / 9000)
         copos = Array.from({ length: Math.min(cantidad, 160) }, () => crearCopo(true))
     }

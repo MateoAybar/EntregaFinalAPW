@@ -1,6 +1,10 @@
-/* Página de inicio: banner de promociones, franja en movimiento, vitrinas con carrusel, categorías, beneficio y pasos. */
+/*
+  inicio.css - lo que es solo de la página de inicio.
+  De arriba hacia abajo: banner de promociones, franja en movimiento, carruseles por categoría,
+  categorías, beneficio de pagar de contado y pasos para comprar.
+*/
 
-/* minmax(0, 1fr) evita que el ancho de los carruseles estire toda la página */
+/* minmax(0, 1fr) hace que los carruseles no puedan ensanchar la página más que la pantalla */
 .contenido--inicio {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

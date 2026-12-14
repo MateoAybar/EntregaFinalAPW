@@ -1,14 +1,19 @@
-// promociones y mensaje de WhatsApp. son funciones puras: reciben datos y devuelven resultados,
-// sin tocar el DOM ni el almacenamiento, así se pueden probar con node:test.
+// ----------------------------------------------------------------------
+// promos.js
+//
+// Qué hace: calcula la promo de carteras, la cuenta regresiva y arma el mensaje del pedido para WhatsApp.
+// Dónde se usa: lo importan carrito.js (carrito y confirmación) y destacados.js (banner del inicio).
+// ----------------------------------------------------------------------
+// No toca la página ni el navegador: recibe datos y devuelve resultados, así los tests lo pueden probar.
 
 const CATEGORIA_CARTERAS = 'carteras y bolsos'
 
-// promo carteras: con 2 unidades, 10 % off en la más barata; con 3 o más, 10 % off en todas.
-// recibe líneas { categoria, precio, cantidad } y devuelve el descuento en pesos (entero).
+// Promo carteras: si llevás 2, la más barata tiene 10 % off; si llevás 3 o más, todas tienen 10 % off.
+// Recibe las líneas del carrito y devuelve cuántos pesos se descuentan.
 function descuentoCarteras(lineas, fecha = new Date(), finPromo = null) {
     if (finPromo && fecha > new Date(finPromo)) return 0
 
-    // una entrada por unidad, para poder elegir la más barata.
+    // Una entrada por cada unidad, para poder encontrar la más barata.
     const precios = lineas
         .filter((linea) => linea.categoria === CATEGORIA_CARTERAS)
         .flatMap((linea) => Array.from({ length: linea.cantidad }, () => Number(linea.precio) || 0))
@@ -18,7 +23,7 @@ function descuentoCarteras(lineas, fecha = new Date(), finPromo = null) {
     return Math.round(precios.reduce((total, precio) => total + precio, 0) * 0.1)
 }
 
-// días, horas y minutos que faltan hasta una fecha. todo en 0 si ya pasó.
+// Cuántos días, horas y minutos faltan para una fecha. Si ya pasó, todo vuelve en cero.
 function tiempoRestante(destino, ahora = new Date()) {
     const milisegundos = Math.max(0, new Date(destino) - ahora)
     const minutosTotales = Math.floor(milisegundos / 60000)
@@ -29,7 +34,7 @@ function tiempoRestante(destino, ahora = new Date()) {
     }
 }
 
-// texto del pedido para mandar por WhatsApp.
+// Arma el texto del pedido que se manda por WhatsApp: número, prendas, promo, envío, total y datos de entrega.
 function armarMensajeWhatsapp(pedido) {
     const formato = (valor) => `$ ${Math.round(valor).toLocaleString('es-AR')}`
     const pagos = { efectivo: 'Efectivo', transferencia: 'Transferencia', tarjeta: 'Tarjeta' }

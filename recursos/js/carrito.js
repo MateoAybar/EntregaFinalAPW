@@ -1,4 +1,15 @@
-// ficha de producto, carrito y confirmación del pedido.
+// ----------------------------------------------------------------------
+// carrito.js
+//
+// Qué hace: maneja todo lo que pasa desde que elegís una prenda hasta que mandás el pedido.
+// Dónde se usa: producto.html (la ficha), carrito.html y confirmacion.html. Se fija qué página está abierta y hace solo lo de esa página.
+// Usa: productos.js (traer productos), funciones.js, validaciones.js, promos.js y config.js.
+//
+// Cómo funciona:
+//   1. En la FICHA: muestra el producto, deja elegir color y talle según el stock y lo agrega al carrito.
+//   2. En el CARRITO: lista las prendas, aplica la promo, calcula envío y total según el medio de pago y valida los datos de entrega.
+//   3. En la CONFIRMACIÓN: muestra el resumen, arma el mensaje y abre WhatsApp, y guarda el pedido en "Mi cuenta".
+// ----------------------------------------------------------------------
 import { cargarProductos } from './productos.js'
 import {
     obtenerCarrito,
@@ -35,7 +46,7 @@ const confirmacionCompra = document.getElementById('confirmacion-compra')
 let productosUrban = []
 let productosCargados = false
 
-// la página de confirmación no necesita el catálogo: usa el pedido guardado.
+// La confirmación no necesita traer los productos: usa el pedido que quedó guardado.
 if (contenedorDetalle || contenedorCarrito) {
     try {
         productosUrban = await cargarProductos()
@@ -55,14 +66,14 @@ function mostrarDialogo(titulo, mensaje) {
     dialogo.showModal()
 }
 
-// unidades de una variante que ya están en el carrito.
+// Cuántas unidades de ese color y talle ya están en el carrito (para no pasarse del stock).
 function cantidadEnCarrito(id, color, talle) {
     return obtenerCarrito()
         .filter((item) => item.id === id && item.color === color && item.talle === talle)
         .reduce((total, item) => total + item.cantidad, 0)
 }
 
-// ficha del producto -----------------------------------------------------------
+// FICHA DEL PRODUCTO
 
 if (contenedorDetalle && productosCargados) {
     const producto = productosUrban.find((item) => item.id === obtenerIdProductoSeleccionado())
@@ -92,7 +103,7 @@ function activarFormularioCompra(producto) {
     const colorElegido = () => radiosColor.find((radio) => radio.checked)?.value
     const talleElegido = () => radiosTalle.find((radio) => radio.checked)?.value
 
-    // habilita solo los talles con stock para el color elegido.
+    // Cuando cambiás el color, solo quedan habilitados los talles que tienen stock en ese color.
     function actualizarTalles() {
         const tallesDelColor = producto.variantes
             .filter((variante) => variante.color === colorElegido())
@@ -173,7 +184,7 @@ function activarFormularioCompra(producto) {
     })
 }
 
-// carrito ------------------------------------------------------------------------
+// CARRITO
 
 if (contenedorCarrito && productosCargados) {
     const tituloCarrito = document.getElementById('titulo-carrito')
@@ -194,7 +205,7 @@ if (contenedorCarrito && productosCargados) {
         return medioPago?.value || 'efectivo'
     }
 
-    // descuento de la promo carteras sobre las líneas del carrito, con el precio del medio de pago elegido.
+    // Descuento de la promo carteras, calculado con el precio del medio de pago que se eligió.
     function calcularDescuento(carrito, medio) {
         const lineas = carrito.map((linea) => {
             const producto = productosUrban.find((item) => item.id === linea.id)
@@ -206,7 +217,7 @@ if (contenedorCarrito && productosCargados) {
     function renderizarPaginaCarrito() {
         let carrito = obtenerCarrito()
 
-        // descartar líneas de productos que ya no existen (por ejemplo, de una versión anterior del catálogo).
+        // Si quedó en el carrito un producto que ya no existe (por ejemplo, de un catálogo viejo), lo sacamos.
         const carritoValido = carrito.filter((linea) => productosUrban.some((item) => item.id === linea.id))
         if (carritoValido.length !== carrito.length) {
             guardarCarrito(carritoValido)
@@ -265,7 +276,7 @@ if (contenedorCarrito && productosCargados) {
         etiquetaTotal.textContent = medio === 'tarjeta' ? 'Total con tarjeta' : 'Total de contado'
     }
 
-    // quitar una línea: primero una salida corta y después se vuelve a dibujar.
+    // Al quitar una prenda primero se ve una animación corta y después se vuelve a dibujar el carrito.
     contenedorCarrito.addEventListener('click', (evento) => {
         const boton = evento.target.closest('.linea-carrito__eliminar')
         if (!boton) return
@@ -300,7 +311,7 @@ if (contenedorCarrito && productosCargados) {
 
     medioPago.addEventListener('change', renderizarPaginaCarrito)
 
-    // sugeridos: tres prendas al azar que no estén en el carrito.
+    // Sugeridos: tres prendas al azar que no estén en el carrito.
     const idsEnCarrito = obtenerCarrito().map((linea) => linea.id)
     const sugeridos = productosUrban
         .filter((producto) => !idsEnCarrito.includes(producto.id))
@@ -309,7 +320,7 @@ if (contenedorCarrito && productosCargados) {
     renderizarCatalogo(contenedorSugeridos, sugeridos)
     conectarGrilla(contenedorSugeridos, productosUrban, renderizarPaginaCarrito)
 
-    // validación del formulario de envío, en JavaScript además de los atributos HTML.
+    // Revisión del formulario de envío con JavaScript, además de las reglas que ya tiene el HTML.
     const reglas = {
         nombre: validarNombre,
         telefono: validarTelefono,
@@ -359,7 +370,7 @@ if (contenedorCarrito && productosCargados) {
             total: subtotal - descuento + COSTO_ENVIO_FIJO
         }
 
-        // se guarda antes de cambiar de página; la confirmación lo lee y recién ahí vacía el carrito.
+        // Guardamos el pedido antes de cambiar de página; la confirmación lo lee y recién ahí vacía el carrito.
         sessionStorage.setItem('pedidoPendiente', JSON.stringify(pedido))
         window.location.href = formCheckout.action
     })
@@ -367,7 +378,7 @@ if (contenedorCarrito && productosCargados) {
     renderizarPaginaCarrito()
 }
 
-// confirmación -----------------------------------------------------------------------
+// CONFIRMACIÓN DEL PEDIDO
 
 if (confirmacionCompra) {
     let pedido = null
@@ -407,12 +418,12 @@ if (confirmacionCompra) {
             <p class="aviso__estado" id="estado-whatsapp" role="status" aria-live="polite"></p>
         `
 
-        // notificación en la interfaz cuando se abre WhatsApp.
+        // Aviso en pantalla cuando se abre WhatsApp.
         document.getElementById('enviar-whatsapp')?.addEventListener('click', () => {
             document.getElementById('estado-whatsapp').textContent = 'Abrimos WhatsApp con tu pedido. Si no se abrió, revisá que el navegador permita ventanas nuevas.'
         })
 
-        // historial para "Mi cuenta"
+        // Guardamos el pedido en el historial de "Mi cuenta".
         try {
             const historial = JSON.parse(localStorage.getItem('historialPedidos') || '[]')
             historial.unshift(pedido)

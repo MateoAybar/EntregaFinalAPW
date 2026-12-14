@@ -1,5 +1,14 @@
-// funciones puras de validación: reciben un texto y devuelven un mensaje de error, o '' si es válido.
-// no tocan el DOM, así se pueden probar con node:test.
+// ----------------------------------------------------------------------
+// validaciones.js
+//
+// Qué hace: revisa que los datos de los formularios estén bien (nombre, correo, teléfono, dirección...).
+// Dónde se usa: formulario de envío del carrito, contacto y mi cuenta.
+//
+// Cómo funciona:
+//   1. Cada función recibe lo que escribió la persona y devuelve el mensaje de error, o nada si está bien.
+//   2. validarFormulario revisa todos los campos juntos al enviar y muestra cada error al lado de su campo.
+//   3. validarAlCorregir vuelve a revisar un campo apenas la persona lo arregla.
+// ----------------------------------------------------------------------
 
 function validarNombre(valor) {
     const texto = String(valor ?? '').trim()
@@ -46,9 +55,8 @@ function validarMensaje(valor, minimo = 10, maximo = 500) {
     return ''
 }
 
-// valida un formulario con un objeto { nombreDelCampo: funcionValidadora }.
-// muestra cada error al lado de su campo (en el elemento indicado por aria-describedby)
-// y devuelve true si no hubo errores.
+// Revisa todo el formulario. Recibe qué función valida cada campo, muestra los errores al lado
+// de cada uno (en el párrafo que indica aria-describedby) y devuelve true si estaba todo bien.
 function validarFormulario(formulario, reglas) {
     let primerCampoConError = null
 
@@ -70,7 +78,7 @@ function validarFormulario(formulario, reglas) {
     return primerCampoConError === null
 }
 
-// vuelve a validar un campo cuando la persona lo corrige, sin esperar al envío.
+// Cuando la persona corrige un campo con error, lo vuelve a revisar sin esperar a que envíe.
 function validarAlCorregir(formulario, reglas) {
     Object.entries(reglas).forEach(([nombre, validar]) => {
         const campo = formulario.elements.namedItem(nombre)

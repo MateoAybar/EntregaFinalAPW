@@ -1,5 +1,13 @@
-// muestra con una animación los elementos marcados con data-revelar cuando entran en pantalla.
-// usa IntersectionObserver para no escuchar el scroll en cada movimiento.
+// ----------------------------------------------------------------------
+// revelar.js
+//
+// Qué hace: hace aparecer con una animación suave los títulos y bloques a medida que bajás por la página.
+// Dónde se usa: todas las páginas.
+//
+// Cómo funciona:
+//   1. Busca los elementos marcados con data-revelar.
+//   2. Un IntersectionObserver avisa cuándo entran en pantalla, sin tener que revisar el scroll todo el tiempo.
+// ----------------------------------------------------------------------
 
 const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 

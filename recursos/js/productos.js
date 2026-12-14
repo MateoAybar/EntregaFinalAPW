@@ -2,7 +2,7 @@ import { SUPABASE_URL, SUPABASE_KEY, RUTA_JSON_LOCAL, IMAGEN_POR_DEFECTO } from 
 
 const ORDEN_TALLES = ['ÚNICO', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL']
 
-// ordena talles: primero los de letra en su orden lógico, después los numéricos de menor a mayor.
+// Ordena los talles como los ordenaría una persona: primero S, M, L... y después los números de menor a mayor.
 function ordenarTalles(talles) {
     return [...talles].sort((a, b) => {
         const indiceA = ORDEN_TALLES.indexOf(String(a).toUpperCase())
@@ -15,7 +15,7 @@ function ordenarTalles(talles) {
     })
 }
 
-// "JEAN MOM DESGASTE LUXURY" -> "Jean Mom Desgaste Luxury"
+// Pasa los nombres de MAYÚSCULAS a formato título: "JEAN MOM DESGASTE" queda "Jean Mom Desgaste".
 function formatearNombre(texto) {
     return String(texto || '')
         .toLowerCase()
@@ -24,8 +24,8 @@ function formatearNombre(texto) {
         .replace(/(^|[\s(\-/])(\p{L})/gu, (coincidencia, separador, letra) => separador + letra.toUpperCase())
 }
 
-// convierte una fila de la API (producto con sus variantes) al formato que usa la interfaz.
-// el JSON local tiene exactamente la misma forma, así que se usa la misma función para los dos.
+// La base devuelve cada producto con sus talles y colores en un formato propio. Esta función lo
+// traduce al formato que usa la tienda. El JSON de respaldo tiene la misma forma, así que sirve para los dos.
 function adaptarProductoApi(fila) {
     const variantes = (fila.variantes || [])
         .filter((variante) => variante.stock > 0)
@@ -59,7 +59,7 @@ async function cargarDesdeApi() {
 
     const respuesta = await fetch(`${SUPABASE_URL}/rest/v1/productos?${parametros}`, {
         headers: { apikey: SUPABASE_KEY },
-        // si la API tarda demasiado se corta el pedido y se usa el respaldo.
+        // Si la base tarda más de 8 segundos, cortamos el pedido y pasamos al respaldo.
         signal: AbortSignal.timeout(8000)
     })
 
@@ -73,7 +73,7 @@ async function cargarDesdeApi() {
         throw new Error('La API no devolvió una lista de productos.')
     }
 
-    // solo se muestran productos que tengan al menos una variante con stock.
+    // Solo mostramos productos que tengan stock en al menos un talle y color.
     return filas.map(adaptarProductoApi).filter((producto) => producto.variantes.length > 0)
 }
 
@@ -93,7 +93,8 @@ async function cargarDesdeJson() {
     return filas.map(adaptarProductoApi).filter((producto) => producto.variantes.length > 0)
 }
 
-// primero intenta la API REST online; si falla, usa el JSON local como respaldo.
+// Esta es la función que usan todas las páginas para traer los productos:
+// primero prueba con la base online (fetch) y, si algo falla, el catch carga el JSON local.
 async function cargarProductos() {
     try {
         return await cargarDesdeApi()

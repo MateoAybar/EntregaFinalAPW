@@ -1,4 +1,14 @@
-// comportamiento de las tarjetas de producto, compartido por catálogo, ofertas y sugeridos del carrito.
+// ----------------------------------------------------------------------
+// tarjetas.js
+//
+// Qué hace: hace andar el botón "Agregar" de las tarjetas de producto.
+// Dónde se usa: catálogo, ofertas, inicio y los sugeridos del carrito.
+//
+// Cómo funciona:
+//   1. Hay un solo escuchador por grilla que atiende los clics de todas sus tarjetas, aunque la grilla se vuelva a dibujar.
+//   2. Si la prenda tiene un solo talle y color, la agrega directo al carrito.
+//   3. Si tiene varios, te lleva a la ficha para que elijas.
+// ----------------------------------------------------------------------
 import { obtenerCarrito, guardarCarrito } from './funciones.js'
 import { actualizarContador } from './encabezado.js'
 
@@ -10,8 +20,8 @@ function mostrarDialogo(titulo, mensaje) {
     dialogo.showModal()
 }
 
-// un solo escuchador por grilla (delegación de eventos), aunque la grilla se vuelva a dibujar.
-// alAgregar se llama después de sumar un producto al carrito.
+// Un solo escuchador por grilla (delegación de eventos), aunque la grilla se vuelva a dibujar.
+// alAgregar se llama después de sumar la prenda al carrito.
 function conectarGrilla(contenedor, productos, alAgregar = () => {}) {
     if (!contenedor) return
 
@@ -28,7 +38,7 @@ function conectarGrilla(contenedor, productos, alAgregar = () => {}) {
         const producto = productos.find((item) => item.id === boton.dataset.id)
         if (!producto) return
 
-        // con varias combinaciones de talle y color, se elige en la ficha.
+        // Si tiene varios talles o colores, se elige en la ficha.
         if (producto.variantes.length !== 1) {
             localStorage.setItem('productoSeleccionado', producto.id)
             window.location.href = `producto.html?id=${encodeURIComponent(producto.id)}`

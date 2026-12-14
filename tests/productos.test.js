@@ -1,5 +1,6 @@
-// pruebas del adaptador de la API y de la carga de productos con fetch simulado.
-// la carga es una prueba de integración: une fetch, el adaptador y el respaldo con el JSON local.
+// Tests de productos.js: la traducción de los datos de la base y la carga de productos.
+// La carga es un test de integración: simula la respuesta de la base (fetch) para probar que,
+// si la base falla, se usa el JSON de respaldo.
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'

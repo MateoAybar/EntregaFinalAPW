@@ -1,4 +1,14 @@
-// mi cuenta: datos de envío y pedidos guardados en este navegador (localStorage).
+// ----------------------------------------------------------------------
+// perfil.js
+//
+// Qué hace: maneja "Mi cuenta": los datos de envío y los pedidos hechos desde este navegador.
+// Dónde se usa: perfil.html.
+//
+// Cómo funciona:
+//   1. Carga los datos guardados en el formulario y los guarda cuando los cambiás.
+//   2. Muestra el historial de pedidos que se confirmaron desde el carrito.
+//   3. Todo queda en el localStorage del navegador, no en un servidor.
+// ----------------------------------------------------------------------
 import { escaparHTML, formatearPrecio } from './funciones.js'
 
 const formulario = document.getElementById('form-perfil')
@@ -32,7 +42,7 @@ formulario?.addEventListener('submit', (evento) => {
     }
 })
 
-// historial de pedidos confirmados desde el carrito.
+// Historial de pedidos confirmados desde el carrito.
 try {
     const historial = JSON.parse(localStorage.getItem('historialPedidos') || '[]')
 
