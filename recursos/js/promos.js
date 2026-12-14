@@ -14,7 +14,7 @@ function descuentoCarteras(lineas, fecha = new Date(), finPromo = null) {
         .flatMap((linea) => Array.from({ length: linea.cantidad }, () => Number(linea.precio) || 0))
 
     if (precios.length < 2) return 0
-    if (precios.length === 2) return Math.round(Math.min(...precios) * 0.1)
+    if (precios.length === 2) return Math.round(Math.max(...precios) * 0.1)
     return Math.round(precios.reduce((total, precio) => total + precio, 0) * 0.1)
 }
 
