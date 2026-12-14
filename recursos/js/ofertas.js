@@ -1,16 +1,26 @@
-// página de precios de contado: muestra las prendas con mayor ahorro en pesos frente al precio de lista.
+// ----------------------------------------------------------------------
+// ofertas.js
+//
+// Qué hace: arma la página "Precios de contado" con las prendas donde más se ahorra pagando en efectivo.
+// Dónde se usa: ofertas.html.
+//
+// Cómo funciona:
+//   1. Calcula cuánto se ahorra en cada prenda.
+//   2. Elige la de mayor ahorro de cada categoría.
+//   3. Las muestra ordenadas de mayor a menor ahorro.
+// ----------------------------------------------------------------------
 import { cargarProductos } from './productos.js'
 import { renderizarCatalogo } from './funciones.js'
 import { conectarGrilla } from './tarjetas.js'
 
 const contenedor = document.getElementById('contenedor-ofertas')
 
-// ahorro en pesos de pagar de contado en lugar del precio de lista.
+// Cuántos pesos se ahorran pagando de contado en vez del precio de lista.
 function calcularAhorro(producto) {
     return producto.precioLista ? producto.precioLista - producto.precio : 0
 }
 
-// la prenda con mayor ahorro de cada categoría, ordenadas de mayor a menor ahorro.
+// La prenda con más ahorro de cada categoría, de mayor a menor.
 function elegirMayoresAhorros(productos) {
     const mejorPorCategoria = new Map()
 

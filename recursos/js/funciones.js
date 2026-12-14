@@ -1,7 +1,13 @@
-// funciones compartidas: formato, filtros, armado de HTML y persistencia del carrito.
-// los filtros y el formato son funciones puras (no usan el DOM) y se prueban con node:test.
+// ----------------------------------------------------------------------
+// funciones.js
+//
+// Qué hace: la caja de herramientas de la tienda: formatear precios, filtrar y ordenar productos, armar las tarjetas y la ficha, y guardar el carrito en el navegador.
+// Dónde se usa: lo importan casi todas las páginas (catálogo, ofertas, inicio, carrito).
+// ----------------------------------------------------------------------
+// Las funciones de filtros y cálculos no tocan la página: reciben datos y devuelven un resultado.
+// Por eso se pueden probar con los tests sin abrir el navegador.
 
-// evita que un texto de la base se interprete como HTML al insertarlo en la página.
+// Antes de poner un texto en la página lo "limpiamos", para que nadie pueda meter código HTML desde la base.
 function escaparHTML(texto) {
     return String(texto ?? '')
         .replace(/&/g, '&amp;')
@@ -11,20 +17,20 @@ function escaparHTML(texto) {
         .replace(/'/g, '&#39;')
 }
 
-// 20000 -> "$ 20.000"
+// Muestra los precios como en Argentina: 20000 queda "$ 20.000".
 function formatearPrecio(valor) {
     const numero = Number(valor) || 0
     return `$ ${Math.round(numero).toLocaleString('es-AR')}`
 }
 
-// stock de una combinación color + talle. null significa que no se conoce.
+// Cuántas unidades hay de un color y talle. Si no se sabe, devuelve null.
 function stockDisponible(producto, color, talle) {
     const variante = producto.variantes.find((item) => item.color === color && item.talle === talle)
     if (!variante) return 0
     return variante.stock
 }
 
-// filtros -------------------------------------------------------------------
+// FILTROS: cada uno recibe la lista de productos y devuelve solo los que cumplen la condición.
 
 function filtrarPorTalle(productos, talle) {
     return productos.filter((producto) => {
@@ -54,7 +60,7 @@ function filtrarPorPrecio(productos, precioMaximo) {
     })
 }
 
-// devuelve una copia ordenada; no modifica la lista original.
+// Ordena una copia de la lista; la original queda igual.
 function ordenarProductos(productos, criterio) {
     const copia = [...productos]
     if (criterio === 'precio-asc') return copia.sort((a, b) => a.precio - b.precio)
@@ -62,13 +68,13 @@ function ordenarProductos(productos, criterio) {
     return copia.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 }
 
-// precio unitario según el medio de pago: con tarjeta se cobra el precio de lista.
+// Precio de cada prenda según cómo paga: con tarjeta va el precio de lista, en efectivo o transferencia el de contado.
 function precioSegunPago(producto, medioPago = 'efectivo') {
     if (medioPago === 'tarjeta' && producto.precioLista) return producto.precioLista
     return producto.precio
 }
 
-// suma del carrito: cada línea es { id, talle, color, cantidad } y el precio sale del producto.
+// Suma el total del carrito. Cada línea guarda qué producto, talle, color y cantidad; el precio sale del producto.
 function calcularSubtotal(carrito, productos, medioPago = 'efectivo') {
     return carrito.reduce((total, linea) => {
         const producto = productos.find((item) => item.id === linea.id)
@@ -76,21 +82,21 @@ function calcularSubtotal(carrito, productos, medioPago = 'efectivo') {
     }, 0)
 }
 
-// armado de HTML ------------------------------------------------------------------
+// ARMADO DE LA PÁGINA: funciones que crean el HTML de tarjetas, precios y ficha.
 
-// unidades disponibles sumando todas las variantes. null si no se conoce.
+// Total de unidades sumando todos los talles y colores.
 function stockTotal(producto) {
     if (producto.variantes.some((variante) => variante.stock === null)) return null
     return producto.variantes.reduce((total, variante) => total + variante.stock, 0)
 }
 
-// porcentaje de ahorro del contado frente al precio de lista, redondeado.
+// Cuánto se ahorra pagando de contado frente al precio de lista, en porcentaje.
 function porcentajeAhorro(producto) {
     if (!producto.precioLista || producto.precioLista <= producto.precio) return 0
     return Math.round((1 - producto.precio / producto.precioLista) * 100)
 }
 
-// cajas de precio: lista y contado (resaltado). se usan en tarjetas y en la ficha.
+// Las cajitas de precio (lista y contado) que aparecen en las tarjetas y en la ficha.
 function crearPrecios(producto, grande = false) {
     const ahorro = porcentajeAhorro(producto)
     const lista = producto.precioLista
@@ -105,7 +111,7 @@ function crearPrecios(producto, grande = false) {
     `
 }
 
-// tarjeta de un producto para las grillas y carruseles.
+// La tarjeta de un producto que se ve en el catálogo, en ofertas y en los carruseles del inicio.
 function crearTarjetaProducto(producto, indice = 0) {
     const id = escaparHTML(producto.id)
     const nombre = escaparHTML(producto.nombre)
@@ -153,7 +159,7 @@ function renderizarCatalogo(contenedor, productos, mensajeVacio = 'No hay prenda
     contenedor.innerHTML = productos.map((producto, indice) => crearTarjetaProducto(producto, indice)).join('')
 }
 
-// grupo de opciones tipo chip (radios) para color o talle.
+// Botones para elegir color o talle (son radios con forma de chip).
 function crearOpciones(nombre, valores) {
     return valores.map((valor, indice) => {
         const id = `${nombre}-${indice}`
@@ -166,7 +172,7 @@ function crearOpciones(nombre, valores) {
     }).join('')
 }
 
-// ficha del producto. los talles se habilitan según el color elegido (ver carrito.js).
+// La ficha completa del producto. Qué talles se pueden elegir según el color lo maneja carrito.js.
 function renderizarDetalleProducto(contenedor, producto) {
     if (!contenedor || !producto) {
         return
@@ -231,7 +237,7 @@ function renderizarDetalleProducto(contenedor, producto) {
     document.title = `${producto.nombre} | CBA.URBAN`
 }
 
-// selección y carrito -----------------------------------------------------------
+// CARRITO: leer, guardar y vaciar el carrito, que vive en el localStorage del navegador.
 
 function obtenerIdProductoSeleccionado() {
     try {
@@ -267,7 +273,7 @@ function obtenerCarrito() {
     return []
 }
 
-// unifica líneas repetidas (mismo producto, talle y color) sumando sus cantidades.
+// Si la misma prenda (mismo talle y color) quedó en dos líneas, las junta en una sumando las cantidades.
 function normalizarCarrito(carrito) {
     if (!Array.isArray(carrito)) {
         return []

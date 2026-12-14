@@ -1,11 +1,22 @@
-// comportamiento compartido por todas las páginas: menú, buscador, contador del carrito y WhatsApp.
+// ----------------------------------------------------------------------
+// encabezado.js
+//
+// Qué hace: hace andar la parte de arriba de la página y el botón de WhatsApp.
+// Dónde se usa: todas las páginas.
+//
+// Cómo funciona:
+//   1. Abre y cierra el menú del celular.
+//   2. Abre y cierra el buscador.
+//   3. Muestra cuántas prendas hay en el carrito.
+//   4. Muestra el botón flotante de WhatsApp.
+// ----------------------------------------------------------------------
 import { obtenerCarrito } from './funciones.js'
 import { WHATSAPP_NUMERO } from './config.js'
 
-// avisa al CSS que hay JavaScript: el menú y el buscador se abren con sus botones.
+// Le avisa al CSS que JavaScript está funcionando, así el menú y el buscador se abren con sus botones.
 document.documentElement.classList.add('js')
 
-// menú del celular -------------------------------------------------------------------
+// MENÚ DEL CELULAR
 const botonMenu = document.querySelector('.encabezado__menu-boton')
 const menu = document.getElementById('menu-principal')
 
@@ -20,7 +31,7 @@ botonMenu?.addEventListener('click', () => {
     cambiarMenu(botonMenu.getAttribute('aria-expanded') !== 'true')
 })
 
-// buscador desplegable -------------------------------------------------------------------
+// BUSCADOR
 const botonBuscar = document.getElementById('boton-buscar')
 const panelBusqueda = document.getElementById('panel-busqueda')
 const campoBusqueda = document.getElementById('buscar-nav')
@@ -32,7 +43,7 @@ function cambiarBuscador(abrir) {
     if (abrir) campoBusqueda?.focus()
 }
 
-// en el catálogo el buscador queda abierto, porque filtra la grilla mientras se escribe.
+// En el catálogo el buscador queda siempre abierto, porque filtra mientras escribís.
 const enCatalogo = document.getElementById('contenedor-productos') !== null
 if (panelBusqueda && !enCatalogo) {
     panelBusqueda.hidden = true
@@ -43,7 +54,7 @@ botonBuscar?.addEventListener('click', () => {
     cambiarBuscador(panelBusqueda.hidden)
 })
 
-// Escape cierra lo que esté abierto.
+// Con la tecla Escape se cierra lo que esté abierto.
 document.addEventListener('keydown', (evento) => {
     if (evento.key !== 'Escape') return
 
@@ -56,10 +67,10 @@ document.addEventListener('keydown', (evento) => {
     }
 })
 
-// contador del carrito -------------------------------------------------------------------
+// CONTADOR DEL CARRITO
 const contador = document.getElementById('productos-seleccionados')
 
-// muestra la cantidad de unidades en el carrito. con saltar=true el número hace una animación corta.
+// Muestra cuántas prendas hay en el carrito. Si saltar es true, el número hace un saltito al cambiar.
 function actualizarContador(saltar = false) {
     if (!contador) return
 
@@ -76,12 +87,12 @@ function actualizarContador(saltar = false) {
 
 actualizarContador()
 
-// si el carrito cambia en otra pestaña, el contador se actualiza solo.
+// Si el carrito cambia en otra pestaña, el contador se actualiza solo.
 window.addEventListener('storage', (evento) => {
     if (evento.key === 'carrito') actualizarContador()
 })
 
-// botón flotante de WhatsApp: se muestra solo si hay un número configurado.
+// Botón flotante de WhatsApp: solo aparece si hay un número cargado en config.js.
 const botonWhatsapp = document.getElementById('boton-whatsapp')
 if (botonWhatsapp && WHATSAPP_NUMERO) {
     const mensaje = encodeURIComponent('Hola CBA.URBAN, tengo una consulta.')

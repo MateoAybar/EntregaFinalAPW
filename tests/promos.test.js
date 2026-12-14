@@ -1,4 +1,4 @@
-// pruebas unitarias de las promociones y del mensaje de WhatsApp.
+// Tests de promos.js: la promo carteras, la cuenta regresiva y el mensaje de WhatsApp.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { descuentoCarteras, tiempoRestante, armarMensajeWhatsapp, enlaceWhatsapp } from '../recursos/js/promos.js'

@@ -1,4 +1,5 @@
-// pruebas unitarias de formato, filtros, orden y cálculo del carrito.
+// Tests de funciones.js: formato de precios, filtros, orden y cálculo del carrito.
+// Se corren todos con: npm test
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import {

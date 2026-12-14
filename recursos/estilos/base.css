@@ -1,12 +1,14 @@
 /*
-  CBA.URBAN - estilos compartidos por todas las páginas.
+  base.css - los estilos que comparten todas las páginas de CBA.URBAN.
+  Cada página carga este archivo y, además, uno propio (inicio.css, catalogo.css, etc.)
+  con lo que es solo de esa página.
 
-  Nomenclatura: BEM en español.
-    .bloque               componente independiente (ej. .encabezado, .tarjeta-producto)
-    .bloque__elemento     parte de ese componente (ej. .encabezado__nav)
-    .bloque--modificador  variante (ej. .boton--primario)
+  Cómo se nombran las clases (BEM, en español):
+    .bloque               una pieza que se entiende sola (ej. .encabezado, .tarjeta-producto)
+    .bloque__elemento     una parte de esa pieza (ej. .encabezado__nav)
+    .bloque--modificador  otra versión de la pieza (ej. .boton--primario)
 
-  Orden del archivo:
+  En qué orden está el archivo:
     1. Fuentes y variables
     2. Reset y elementos base
     3. Utilidades
@@ -16,7 +18,7 @@
     7. Puntos de corte
 */
 
-/* 1. Fuentes y variables -------------------------------------------------- */
+/* 1. Fuentes y variables: los colores, tamaños y tipografías se definen una vez acá y se reutilizan */
 
 /* Anton: títulos tipo afiche. Archivo: texto e interfaz.
    Ambas con licencia SIL Open Font License (ver recursos/fuentes). */
@@ -81,7 +83,7 @@
     --curva-salida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* 2. Reset y elementos base ---------------------------------------------- */
+/* 2. Base: cómo se ven las etiquetas HTML antes de agregarles clases */
 
 *,
 *::before,
@@ -167,7 +169,7 @@ address {
     font-style: normal;
 }
 
-/* 3. Utilidades ---------------------------------------------------------- */
+/* 3. Utilidades: clases chicas que se usan en muchos lados (por ejemplo, texto solo para lectores de pantalla) */
 
 .visualmente-oculto {
     position: absolute;
@@ -197,7 +199,7 @@ address {
     transform: none;
 }
 
-/* 4. Estructura -------------------------------------------------------------- */
+/* 4. Estructura: lo que se repite en todas las páginas (cinta de arriba, encabezado, contenido y pie) */
 
 /* cinta de anuncios: el texto se desplaza en loop; está duplicado para que no haya cortes */
 .cinta {
@@ -518,7 +520,7 @@ address {
     text-align: center;
 }
 
-/* 5. Componentes --------------------------------------------------------- */
+/* 5. Componentes: las piezas reutilizables (botones, formularios, precios, tarjetas, carrusel, avisos...) */
 
 .boton {
     position: relative;
@@ -1135,7 +1137,7 @@ address {
     display: none;
 }
 
-/* 6. Animaciones ---------------------------------------------------------- */
+/* 6. Animaciones: todo el movimiento del sitio, que se apaga si la persona pidió menos movimiento */
 
 @keyframes desplazar {
     to {
@@ -1228,7 +1230,7 @@ address {
     }
 }
 
-/* 7. Puntos de corte ------------------------------------------------------- */
+/* 7. Puntos de corte: el diseño es primero para celular; acá se agregan los cambios para tablet y computadora */
 
 @media (min-width: 48em) {
     .contenido {

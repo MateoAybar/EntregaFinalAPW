@@ -1,4 +1,13 @@
-// formulario de contacto: validación en JavaScript antes de enviar.
+// ----------------------------------------------------------------------
+// contacto.js
+//
+// Qué hace: revisa el formulario de contacto antes de enviarlo.
+// Dónde se usa: contacto.html.
+//
+// Cómo funciona:
+//   1. Al enviar, revisa todos los campos y muestra los errores al lado de cada uno.
+//   2. Si está todo bien, pasa a la página de "consulta enviada".
+// ----------------------------------------------------------------------
 import { validarNombre, validarEmail, validarMensaje, validarFormulario, validarAlCorregir } from './validaciones.js'
 
 const formulario = document.getElementById('form-contacto')
@@ -18,7 +27,7 @@ if (formulario) {
         }
     })
 
-    // al borrar el formulario también se borran los mensajes de error.
+    // Si se borra el formulario, también se borran los mensajes de error.
     formulario.addEventListener('reset', () => {
         formulario.querySelectorAll('.campo__error').forEach((error) => { error.textContent = '' })
         formulario.querySelectorAll('[aria-invalid]').forEach((campo) => campo.removeAttribute('aria-invalid'))

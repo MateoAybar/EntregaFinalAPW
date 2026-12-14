@@ -1,4 +1,14 @@
-// banner de promociones del inicio: pase automático, pausa, indicadores, deslizar y cuenta regresiva.
+// ----------------------------------------------------------------------
+// destacados.js
+//
+// Qué hace: hace andar el banner grande de promociones del inicio y la cuenta regresiva a Navidad.
+// Dónde se usa: index.html (lo llama inicio.js).
+//
+// Cómo funciona:
+//   1. Cada diapositiva tiene una barrita que se va llenando; cuando se llena, pasa a la siguiente.
+//   2. Se puede pausar con el botón, y se pausa solo cuando pasás el mouse o el teclado por encima.
+//   3. Se cambia con los puntitos, deslizando con el dedo o con las flechas del teclado.
+// ----------------------------------------------------------------------
 import { tiempoRestante } from './promos.js'
 import { NAVIDAD } from './config.js'
 
@@ -9,7 +19,7 @@ function activarDestacados(seccion) {
     const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     let actual = 0
-    // con movimiento reducido el pase automático arranca en pausa.
+    // Si la persona pidió menos movimiento en su sistema, el banner arranca en pausa.
     let pausadoPorUsuario = movimientoReducido
 
     function mostrar(indice) {
@@ -24,7 +34,7 @@ function activarDestacados(seccion) {
         indicadores.forEach((indicador, posicion) => {
             indicador.setAttribute('aria-current', 'false')
             if (posicion === actual) {
-                // se reinicia la animación de la barra
+                // Reiniciamos la animación de la barrita.
                 void indicador.offsetWidth
                 indicador.setAttribute('aria-current', 'true')
             }
@@ -37,7 +47,7 @@ function activarDestacados(seccion) {
         seccion.classList.toggle('destacados--pausado', pausadoPorUsuario)
     }
 
-    // cuando la barra termina de llenarse, pasa a la siguiente diapositiva.
+    // Cuando la barrita termina de llenarse, pasa a la siguiente diapositiva.
     indicadores.forEach((indicador, posicion) => {
         indicador.addEventListener('click', () => mostrar(posicion))
         indicador.addEventListener('animationend', (evento) => {
@@ -50,7 +60,7 @@ function activarDestacados(seccion) {
         actualizarPausa()
     })
 
-    // se pausa mientras el mouse o el foco del teclado están en el banner.
+    // Se pausa mientras el mouse o el teclado están sobre el banner.
     const pausarTemporal = () => seccion.classList.add('destacados--pausado')
     const reanudarTemporal = () => {
         if (!pausadoPorUsuario) seccion.classList.remove('destacados--pausado')
@@ -62,7 +72,7 @@ function activarDestacados(seccion) {
         if (!seccion.contains(evento.relatedTarget)) reanudarTemporal()
     })
 
-    // deslizar con el dedo para cambiar de diapositiva.
+    // Deslizar con el dedo para cambiar de diapositiva.
     let inicioX = null
     seccion.addEventListener('pointerdown', (evento) => { inicioX = evento.clientX })
     seccion.addEventListener('pointerup', (evento) => {
@@ -72,7 +82,7 @@ function activarDestacados(seccion) {
         inicioX = null
     })
 
-    // flechas del teclado cuando el foco está en los controles.
+    // Flechas del teclado cuando estás parado en los controles.
     seccion.querySelector('.destacados__controles').addEventListener('keydown', (evento) => {
         if (evento.key === 'ArrowRight') mostrar(actual + 1)
         if (evento.key === 'ArrowLeft') mostrar(actual - 1)
@@ -82,7 +92,7 @@ function activarDestacados(seccion) {
     mostrar(0)
 }
 
-// cuenta regresiva a Navidad: se actualiza cada minuto y se oculta cuando ya pasó.
+// Cuenta regresiva a Navidad: se actualiza cada minuto y desaparece cuando ya pasó.
 function activarCuentaRegresiva() {
     const contenedor = document.getElementById('cuenta-regresiva')
     if (!contenedor) return
